@@ -1,4 +1,5 @@
 import * as T from "three";
+import { focalLength, localRay, projectRay } from "./projection";
 import { AU, primaries } from "./systemData";
 import type { createStarField } from "./starField";
 import { planetInfo } from "./planets";
@@ -13,10 +14,14 @@ const tint = [0, planetInfo.mercury[2], planetInfo.venus[2], .2, planetInfo.mars
     planetInfo.jupiter[2], planetInfo.saturn[2], planetInfo.uranus[2], planetInfo.neptune[2], .7, .65];
 
 export function planetMagnitude(id: number, fromSun: T.Vector3, ray: T.Vector3) {
+    return reflectedMagnitude(fullPhase[id], fromSun, ray);
+}
+
+export function reflectedMagnitude(unitMagnitude: number, fromSun: T.Vector3, ray: T.Vector3) {
     const angle = fromSun.angleTo(ray);
     const phase = (Math.sin(angle) + (Math.PI - angle) * Math.cos(angle)) / Math.PI;
     const distances = fromSun.length() * ray.length() / (AU * AU);
-    return fullPhase[id] + 5 * Math.log10(Math.max(1e-12, distances)) - 2.5 * Math.log10(Math.max(phase, 1e-10));
+    return unitMagnitude + 5 * Math.log10(Math.max(1e-12, distances)) - 2.5 * Math.log10(Math.max(phase, 1e-10));
 }
 
 // Subpixel planets share the stellar point spread function, but retain their
@@ -94,10 +99,10 @@ export function skyLabels(overlay: HTMLElement, field: Field) {
     const ray = new T.Vector3();
     const p = new T.Vector3();
     return function draw(camera: T.PerspectiveCamera, w: number, h: number, discs: Disc[],
-        used: Occupied[], showRegions: boolean, showStars: boolean, top: number) {
+        used: Occupied[], showRegions: boolean, showStars: boolean, top: number, stereo: boolean) {
         const up = field.uniforms.zenith.value;
         const inverse = camera.quaternion.clone().invert();
-        const focal = h / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)));
+        const focal = focalLength(h, camera.fov, stereo);
         const budget = Math.max(3, Math.floor(w * h / 76000));
         for (const items of [regions, stars]) {
             const region = items === regions;
@@ -109,15 +114,17 @@ export function skyLabels(overlay: HTMLElement, field: Field) {
                     ray.copy(item.direction);
                     if ("rate" in item) ray.addScaledVector(item.rate, field.uniforms.years.value).normalize();
                     p.copy(ray).applyQuaternion(inverse);
-                    if (p.z < 0 && ray.dot(up) >= 0) {
-                        const x = w / 2 - p.x * focal / p.z;
-                        const y = h / 2 + p.y * focal / p.z + (region ? -18 : 15);
+                    const point = projectRay(p,w,h,focal,stereo);
+                    if (point && ray.dot(up) >= 0) {
+                        const x = point.x;
+                        const y = point.y + (region ? -18 : 15);
                         if (x > half && x < w - half && y > top && y < h - 76
                             && !used.some(([a,b,r]) => Math.abs(a-x) < r+half && Math.abs(b-y) < 23)
                             && !blocker(discs, ray)) {
                             // Keep text clear of nearby planetary discs.
                             const clear = [-half, 0, half].every(dx => {
-                                p.set(x + dx - w/2, h/2 - y, -focal).normalize().applyQuaternion(camera.quaternion);
+                                const cursor = new T.Vector2(2*(x+dx)-w,h-2*y).divideScalar(h);
+                                p.copy(localRay(cursor,camera.fov,stereo)).applyQuaternion(camera.quaternion);
                                 return !blocker(discs, p);
                             });
                             if (clear) {

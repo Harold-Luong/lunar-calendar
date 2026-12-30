@@ -2,6 +2,9 @@ import * as T from "three";
 import { createLocalSky, type Horizon } from "./localSky";
 import type { Planet } from "./planets";
 import { createSolarScene } from "./solarScene";
+import { createStereoRenderer, type Projection } from "./projection";
+import { createMilkyWay, type GalaxySettings } from "./milkyWay";
+import { createDeepSky, type DeepCode } from "./deepSky";
 import type { SolarOptions, SolarBody } from "./systemData";
 
 type Vec = [number, number, number];
@@ -43,6 +46,11 @@ export interface Snapshot {
     sun_earth: number;
 }
 export interface Display {
+    projection: Projection;
+    skyProjection: Exclude<Projection, "orthographic">;
+    inertia: boolean;
+    galaxy: GalaxySettings;
+    deepSky: boolean;
     solar: SolarOptions;
     starNames: boolean;
     constellationNames: boolean;
@@ -66,6 +74,9 @@ export function createScene(
     host: HTMLElement,
     fail: (message: string) => void,
     selectBody: (id:number) => void,
+    reportGalaxy: (width:number) => void,
+    focusDeep: (code: DeepCode) => void,
+    reportZoom: (factor: number, body: string) => void,
 ) {
     const renderer = new T.WebGLRenderer({
         antialias: true,
@@ -79,24 +90,43 @@ export function createScene(
     }
     renderer.setPixelRatio(Math.min(2, devicePixelRatio));
     host.append(canvas);
-    const system = createSolarScene(host, renderer, vector, selectBody, fail);
-    const sky = createLocalSky(host, renderer, system.moon, vector);
+    const galaxy = createMilkyWay(renderer, vector, reportGalaxy);
+    const deep = createDeepSky(vector, focusDeep);
+    const stereo = createStereoRenderer(renderer);
+    const system = createSolarScene(host, renderer, vector, selectBody, fail, galaxy, deep, stereo);
+    const sky = createLocalSky(host, renderer, system.moon, vector, galaxy, deep, stereo);
     const resize = new ResizeObserver(() => {
         renderer.setSize(host.clientWidth, host.clientHeight);
     });
     resize.observe(host);
     let ready = false;
+    let lastZoom = 0, lastBody = "";
     renderer.setAnimationLoop(() => {
         if (!ready || !host.clientWidth || !host.clientHeight) return;
         if (sky.active) sky.render();
         else system.render();
+        const factor = sky.active ? sky.zoomFactor : system.zoomFactor;
+        const body = sky.active ? "" : system.zoomBody;
+        if (factor !== lastZoom || body !== lastBody) {
+            reportZoom(factor, body);
+            lastZoom = factor;
+            lastBody = body;
+        }
     });
     return {
+        get trackedId() { return sky.active ? sky.trackedId : system.trackedId; },
+        get deepTarget() { return sky.active ? sky.deepTarget : system.deepTarget; },
+        deepAltitude(code: string) { return sky.active ? sky.deepAltitude(code) : system.deepAltitude(code); },
         look: sky.look,
         aim: system.aim,
-        resetSolar: system.reset,
+        setOrbitFov: system.setOrbitFov,
+        resetSolar() {
+            if (sky.active) sky.reset();
+            else system.reset();
+        },
         setSolarPaths: system.setPaths,
         update(s: Snapshot, display: Display) {
+            galaxy.configure(display.galaxy);
             system.update(s,display);
             sky.update(s,display);
             ready = true;
@@ -111,6 +141,9 @@ export function createScene(
             canvas.removeEventListener("webglcontextlost", lost);
             sky.dispose();
             system.dispose();
+            stereo.dispose();
+            galaxy.dispose();
+            deep.dispose();
             renderer.dispose();
             renderer.forceContextLoss();
             host.replaceChildren();

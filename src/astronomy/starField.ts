@@ -84,6 +84,8 @@ export function createStarField(vector: ToScene, up: T.Vector3, pixelRatio: numb
                 float r = length(gl_PointCoord - .5);
                 float psf = .82 * exp(-28. * r*r) + .18 * exp(-11. * r*r);
                 gl_FragColor = vec4(tint.rgb, tint.a * psf);
+                gl_FragColor = sRGBTransferEOTF(gl_FragColor);
+                #include <colorspace_fragment>
             }`,
     });
     const stars = new T.Points(geometry, material);

@@ -17,6 +17,7 @@ export type Vec = [number, number, number];
 export type SolarBody = { id: number; parent: number; position: Vec; velocity: Vec };
 export type SolarPath = { id: number; points: Vec[] };
 export type SolarOptions = {
+    view: "system" | "trio" | "sky";
     target: number;
     mode: "close" | "family" | "surface" | "alignment" | "night";
     latitude: number;
@@ -26,8 +27,9 @@ export type SolarOptions = {
     lookAround: boolean;
 };
 export function isEarthSky(solar: SolarOptions) {
-    return solar.target === 3 && solar.mode === "surface";
+    return solar.view === "sky";
 }
+export const trioIds = [10, 3, 301];
 export const AU = 149597870.7;
 export const primaries = [10,1,2,3,4,5,6,7,8,9];
 export function parentOf(id: number) { return id > 100 ? Math.floor(id / 100) : 10; }

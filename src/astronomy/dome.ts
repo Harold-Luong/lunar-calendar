@@ -54,6 +54,8 @@ export function createDome(source: T.Mesh<T.SphereGeometry, T.MeshLambertMateria
                 float edge = max(fwidth(h), 1e-6);
                 rgb = mix(ground, rgb, smoothstep(-edge,edge,h));
                 gl_FragColor = vec4(rgb,1.);
+                gl_FragColor = sRGBTransferEOTF(gl_FragColor);
+                #include <colorspace_fragment>
             }`,
     }));
     dome.renderOrder = -10;

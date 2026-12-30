@@ -7,20 +7,92 @@ Từ Lịch Việt, chọn một ngày rồi mở **Thiên văn 3D**. Giờ ban 
 | Thao tác | Cách thực hiện |
 | --- | --- |
 | Mở hoặc thu toàn màn hình | Nhấn F11 hoặc nút ở góc trên bên phải khung 3D |
-| Quay lại bố cục bình thường | Nhấn Esc khi đang xem toàn màn hình |
+| Ẩn và hiện điều khiển | Sau 4 giây không thao tác, thanh công cụ, đồng hồ và các bảng tạm ẩn. Di chuột hoặc nhấn phím để hiện lại. Mô phỏng vẫn chạy và các nhãn đang bật vẫn hiện |
+| Tùy chỉnh hiển thị | Bấm biểu tượng thanh trượt ở góc trên bên phải để bật, tắt quỹ đạo, đường đo, trục tọa độ, tên thiên thể, tên sao sáng, tên chòm sao, thiên thể không gian sâu và bóng đổ. Các lựa chọn được giữ khi thoát F11 |
+| Đổi tỷ lệ trong F11 | Ở góc nhìn quỹ đạo của **Hệ Mặt Trời** hoặc **Ba thiên thể**, mở **Tùy chỉnh hiển thị** và bật **Tỷ lệ thật**. Tắt để trở về khoảng cách nén và kích thước phóng đại. Mỗi tab giữ lựa chọn riêng trong phiên |
+| Thông tin thiên thể | Bấm biểu tượng **ⓘ** cạnh nút thanh trượt. Chọn mục tiêu trong danh sách để xem số liệu mới ngay trong bảng |
+| Chỉnh thời gian khi xem toàn màn hình | Bấm đồng hồ ở góc dưới bên phải để chọn ngày giờ UTC+7, tốc độ phát và chạy ngược hoặc xuôi. Nút phát và tạm dừng nằm cạnh đồng hồ. Các thiết lập vẫn giữ nguyên khi thoát toàn màn hình |
+| Quay lại bố cục bình thường | Nhấn Esc để đóng bảng đang mở, sau đó nhấn Esc để thoát toàn màn hình |
 | Xoay camera ngang hoặc dọc | Nhấn ← → ↑ ↓ hoặc kéo chuột trái |
+| Bật hoặc tắt quán tính | Trong bảng bên phải hoặc **F11 → Tùy chỉnh hiển thị**, bật **Quán tính camera** để camera trượt thêm rồi chậm dần sau khi thả chuột. Tắt để dừng ngay |
+| Đổi phép chiếu | Chọn **Kiểu phép chiếu** trong cùng bảng. Ứng dụng ghi nhớ riêng lựa chọn cho quỹ đạo và cho nhóm góc nhìn tại chỗ trong phiên |
 | Dịch khung hình | Giữ Shift và nhấn phím mũi tên hoặc kéo chuột phải |
-| Thu phóng | Cuộn bánh xe chuột |
-| Đặt lại góc nhìn | Nhấn nút tâm ngắm trên thanh điều khiển. Khi chọn Mặt Trăng, camera hướng về phía đĩa trăng nhìn từ Trái Đất và bám theo khi phát |
-| Quan sát ánh trăng trên Trái Đất | Chọn **Xem mặt đêm** rồi bật hoặc tắt **Ánh trăng** để so sánh |
+| Thu phóng theo con trỏ | Đặt con trỏ lên vị trí muốn xem rồi cuộn bánh xe. Trong góc nhìn quỹ đạo, camera di chuyển theo hướng trỏ. Khi ngắm bầu trời, camera giữ nguyên vị trí quan sát và thay đổi góc nhìn |
+| Đổi góc nhìn dọc (FOV) | Khi xem quỹ đạo, giữ Ctrl và cuộn trên khung 3D để thay đổi góc nhìn từ 10° đến 120° tại chỗ. Cuộn lên để thu hẹp, cuộn xuống để mở rộng. Thanh **Góc nhìn (FOV)** nằm trong bảng bên phải hoặc trong **Tùy chỉnh hiển thị** khi bật F11 |
+| Từ tổng quan đến sát bề mặt | Chọn **Hệ Mặt Trời → Tổng quan**. Trỏ vào đĩa hoặc chấm sáng của hành tinh rồi cuộn lên liên tục. Camera đi nhanh ở xa và giảm bước di chuyển khi đến gần. Cuộn xuống để lùi ra |
+| Chọn tâm quan sát | Nhấp đúp trực tiếp vào đĩa thiên thể để đưa nó vào giữa khung hình. Khi quan sát từ bề mặt, thao tác này hướng camera về phía mục tiêu |
+| Đặt lại góc nhìn | Nhấn nút tâm ngắm **Đặt lại camera** để khôi phục góc nhìn mặc định của chế độ hiện tại. Trong **Ngắm bầu trời**, góc nhìn trở về 78° |
+| Quan sát ánh trăng trên Trái Đất | Chọn **Ba thiên thể → Mặt đêm** hoặc **Xem mặt đêm** khi đang ở Trái Đất trong tab **Hệ Mặt Trời**, rồi bật hoặc tắt **Ánh trăng** để so sánh |
+
+### Phép chiếu và góc nhìn
+
+| Phép chiếu | Khi nào nên dùng |
+| --- | --- |
+| **Phối cảnh** (mặc định) | Quan sát chiều sâu và khoảng cách. Khi góc nhìn rộng, đĩa hành tinh lệch tâm có thể trông dài hơn ở rìa |
+| **Lập thể** | Quan sát trường rộng, giữ đường viền tròn của thiên thể hình cầu. Tỷ lệ tăng về phía rìa và một số đường thẳng có thể cong. Chế độ này có thể cần nhiều tài nguyên đồ họa hơn |
+| **Trực giao** | So sánh kích thước trong góc nhìn quỹ đạo. Các tia chiếu song song nên kích thước hiển thị không giảm theo khoảng cách. Bật **Tỷ lệ thật** để so sánh bán kính theo cùng một tỷ lệ. Cuộn để thay đổi tỷ lệ khung hình quanh con trỏ |
+
+Trong **Hệ Mặt Trời** và **Ba thiên thể**, bạn có thể chọn nhanh 30°, 42°, 60° hoặc 90°. Mỗi tab nhớ FOV riêng trong phiên. Chọn **42°** để khôi phục góc nhìn mặc định tại vị trí hiện tại. Nút **Đặt lại camera** khôi phục cả vị trí và FOV. Khi dùng **Trực giao**, thanh FOV điều chỉnh chiều rộng vùng quan sát theo khung phối cảnh tương ứng. **Nhìn quanh**, **Bề mặt** và **Ngắm bầu trời** dùng **Phối cảnh** hoặc **Lập thể**.
+
+Chỉ báo ở góc dưới bên trái lấy **1×** làm mốc cho góc nhìn mặc định. Khi xem quỹ đạo, chỉ báo tích lũy tỷ số khoảng cách trước và sau từng lần cuộn tới điểm dưới con trỏ. FOV hiển thị riêng bên cạnh và có thể thay đổi độc lập với mức zoom. Ở **Nhìn quanh**, **Bề mặt** và **Ngắm bầu trời**, camera đứng yên và mức zoom tính theo tỷ số tiêu cự. Độ chi tiết tối đa vẫn phụ thuộc vào ảnh bề mặt có sẵn.
+
+Khi tiến gần, tên thiên thể hiện cạnh mức zoom và camera di chuyển cùng thiên thể khi phát thời gian. Camera dừng cách mặt cầu khoảng 0,1% bán kính, tương đương khoảng 6,4 km với Trái Đất ở **Tỷ lệ thật**. Góc nhìn vẫn ở ngoài hành tinh. Để nhìn lên từ mặt đất, chọn **Bề mặt** hoặc **Ngắm bầu trời**.
+
+Khi đang bám theo một thiên thể trên bầu trời, hãy cuộn ở giữa khung hình để tiếp tục bám theo. Cuộn lệch tâm sẽ chuyển sang hướng nhìn tự do. Điểm dưới con trỏ có thể dịch chuyển khi camera chạm giới hạn góc nhìn hoặc quán tính xoay vẫn còn.
+
+### Ba chế độ quan sát
+
+Chuyển chế độ bằng ba nút ở đầu trang hoặc ở giữa phía trên màn hình trong F11. Khi mở **Thiên văn 3D**, ứng dụng bắt đầu ở **Hệ Mặt Trời → Trái Đất**.
+
+| Chế độ | Cách quan sát |
+| --- | --- |
+| **Hệ Mặt Trời** | Từ cận cảnh, cuộn ra xa để thấy các hành tinh khác và quỹ đạo của chúng. Các khoảng cách hành tinh đến Mặt Trời dùng chung phép nén logarit. Chọn **Tổng quan** để đặt lại tâm nhìn ở Mặt Trời. |
+| **Ba thiên thể** | **Tổng quan** đặt Mặt Trời, Trái Đất và Mặt Trăng vào cùng khung hình. Chọn một trong ba thiên thể để nhìn gần hoặc chọn **Mặt đêm**. Bật **Quỹ đạo** để xem đường đi của Trái Đất và Mặt Trăng, bật **Đường đo** để nối ba tâm. Các hành tinh khác được ẩn. |
+| **Ngắm bầu trời** | Chọn điểm quan sát trên Trái Đất. Xoay về chân trời, thiên đỉnh hoặc bám theo thiên thể đang ở trên chân trời. |
+
+Trong cùng phiên Thiên văn 3D, mỗi chế độ nhớ góc xoay, mức thu phóng và mục tiêu đang xem. Hai chế độ không gian nhớ riêng vị trí camera và lựa chọn **Tỷ lệ thật**. Khi bám theo một thiên thể, hướng nhìn tiếp tục thay đổi theo thời gian. Ngày giờ, tốc độ và chiều phát dùng chung giữa ba chế độ. Khi về lịch rồi mở lại Thiên văn 3D, camera trở về mặc định.
+
+**Ba thiên thể** giữ tỷ lệ phóng đại riêng của mô hình Trái Đất và Mặt Trăng trước đây. Cả hai tab không gian dùng chung mô hình chiếu sáng chi tiết trên Trái Đất. Nền Gaia, sao, chòm sao và tìm kiếm thiên thể không gian sâu có trong cả ba chế độ.
+
+### Tìm thiên hà, tinh vân và cụm sao
+
+Bấm **kính lúp** cạnh nút **Ngân Hà**. Nhập mã, tên tiếng Việt có hoặc không dấu, hoặc tên tiếng Anh rồi chọn một dòng để phóng gần. Ví dụ, `M31`, `tien nu`, `NGC 224` và `Andromeda` đều tìm thấy thiên hà Tiên Nữ. Nhãn màu vàng kèm mã chỉ thiên thể cụ thể. Nhãn xanh **Andromeda (Tiên Nữ)** đánh dấu chòm sao.
+
+Trong không gian, tìm kiếm tự mở **Nhìn quanh**. Bạn cũng có thể chọn mục tiêu trong **Hướng nhìn**. Một hành tinh phía trước có thể che thiên thể. Khi đó, chọn **Trở lại**, xoay sang phía khác và tìm lại. Trên bề mặt, danh sách báo độ cao và khóa các mục tiêu có tâm dưới chân trời. Từ TP. Hồ Chí Minh, thử **23:30 ngày 10/10/2026** để tìm M31. Kéo chuột hoặc nhấn phím mũi tên để đổi hướng. Cuộn để chỉnh góc nhìn.
+
+Bật hoặc tắt **Thiên thể không gian sâu** trong bảng tùy chọn thường hoặc trong **Tùy chỉnh hiển thị** của F11. Tìm một thiên thể sẽ bật lại lớp này. Khi bám theo mục tiêu, bấm **ⓘ** trong F11 để xem tọa độ, kích thước góc và cấp sao V. Xem [dữ liệu và nguồn ảnh khảo sát](src/astronomy/DEEP-SKY.md).
+
+### Đọc thông số khi xem toàn màn hình
+
+Bảng **Thông tin thiên thể** ưu tiên thiên thể đang được bám theo. Khi xem **Tổng quan** mà chưa chọn mục tiêu, bảng hiển thị Mặt Trời. Khoảng cách tính từ tâm đến tâm. Vận tốc hiển thị độ lớn vận tốc tương đối. Cả hai lấy hành tinh mẹ làm mốc với vệ tinh, Mặt Trời với hành tinh và Trái Đất với Mặt Trời. Tỷ lệ hình vẽ không ảnh hưởng đến số liệu.
+
+Độ sáng là cấp sao biểu kiến V ước tính, số càng nhỏ thì càng sáng. Bảng ghi rõ điểm quan sát vì camera có thể ở vị trí khác. Bảy hành tinh dùng kết quả quang trắc tại địa điểm đang chọn. Mặt Trăng dùng độ rọi ở tâm Trái Đất đã tính suy giảm do nguyệt thực. Mặt Trời lấy [cấp sao chuẩn ở 1 AU](https://caao.ca/wp-content/uploads/2026/11/CAAO-Tutorial-2026.pdf#page=19) rồi hiệu chỉnh theo khoảng cách. Trái Đất được nhìn từ Mặt Trăng.
+
+Trái Đất, Diêm Vương và các vệ tinh ngoài hệ Trái Đất dùng hàm pha Lambert. Các vệ tinh này dùng bán kính và suất phản chiếu hình học gần đúng theo [bảng thông số vệ tinh JPL lưu trữ](https://archive.ph/PbYYu). Riêng [Iapetus có hai bán cầu sáng tối rất khác nhau](https://science.nasa.gov/saturn/moons/iapetus/), nên ứng dụng dùng giá trị minh họa 0,30. Mô hình này bỏ qua sự che khuất và bóng đổ khi tính cấp sao của các vệ tinh ngoài hệ Trái Đất.
+
+### Khối lượng và thông số vật lý
+
+Trong F11, bấm **ⓘ**. Ở chế độ cửa sổ, chọn thiên thể rồi mở **Thông số** trong bảng bên cạnh. Cả hai dùng chung dữ liệu ngoại tuyến cho Mặt Trời, 8 hành tinh, Diêm Vương và 21 vệ tinh.
+
+Ứng dụng lấy tham số hấp dẫn của từng thiên thể từ [NASA/JPL NAIF gm_de440.tpc](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc) ngày 14/12/2022. Các mục hành tinh 1–9 trong ứng dụng dùng mã NAIF 199–999 để loại khối lượng vệ tinh khỏi số liệu hành tinh. Các giá trị được lưu tại `src/astronomy/physicalProperties.ts`. Phần tính quỹ đạo tiếp tục dùng DE440s như trước.
+
+Sau khi đổi GM sang m³/s², ứng dụng tính khối lượng bằng GM chia cho [hằng số hấp dẫn G của CODATA 2022](https://physics.nist.gov/cuu/Constants/Table/allascii.txt), bằng 6,67430 × 10⁻¹¹ m³/(kg·s²). Bán kính tham khảo [bảng hành tinh](https://ssd.jpl.nasa.gov/planets/phys_par.html) và [bảng vệ tinh](https://ssd.jpl.nasa.gov/sats/phys_par/) của JPL.
+
+| Đại lượng | Cách tính |
+| --- | --- |
+| Khối lượng riêng trung bình | Khối lượng chia cho thể tích hình cầu có bán kính trung bình R |
+| Gia tốc hấp dẫn | GM/r² với r là bán kính xích đạo của 8 hành tinh hoặc bán kính trung bình của các thiên thể khác |
+| Vận tốc thoát | √(2GM/R) tại bán kính trung bình. Giá trị dưới 1 km/s hiển thị bằng m/s |
+
+Các giá trị gần đúng theo mô hình cầu, bỏ qua chuyển động tự quay, địa hình và ảnh hưởng của các thiên thể khác. Ví dụ, gia tốc hấp dẫn của Trái Đất tại bán kính xích đạo là khoảng 9,798 m/s². Bán kính dùng để vẽ mô hình có thể khác bán kính trung bình dùng để tính thể tích.
 
 ### Khám phá Hệ Mặt Trời
 
-**Thiên văn 3D** mở ở cận cảnh Trái Đất. Dùng **Toàn hệ** để quan sát Hệ Mặt Trời hoặc chọn trực tiếp một thiên thể trong danh sách. Nút **Về Trái Đất** đưa bạn từ hành tinh khác về cận cảnh Trái Đất. Thời gian mô phỏng, điểm quan sát và tùy chọn ánh sáng được giữ khi đổi thiên thể.
+**Thiên văn 3D** mở ở cận cảnh Trái Đất. Dùng **Tổng quan** để quan sát Hệ Mặt Trời hoặc chọn trực tiếp một thiên thể trong danh sách. Nút **Về Trái Đất** đưa bạn từ hành tinh khác về cận cảnh Trái Đất. Thời gian mô phỏng, điểm quan sát và tùy chọn ánh sáng được giữ khi đổi thiên thể.
 
 - Khi chọn **Trái Đất** hoặc **Mặt Trăng**, bảng bên cạnh hiển thị pha trăng, độ rọi và khoảng cách. Mở **Thông số** để xem bán kính, vận tốc và bức xạ Mặt Trời. Chọn **Ba thiên thể** để xem Mặt Trời, Trái Đất và Mặt Trăng cùng lúc. Bật **Đường đo** để nối ba tâm. Ở tỷ lệ nén, khoảng cách Trái Đất – Mặt Trăng được phóng đại so với khoảng cách đến Mặt Trời. Bóng và độ rọi luôn tính theo hình học thật.
 
-- **Toàn hệ** hiển thị Mặt Trời, 8 hành tinh và hành tinh lùn Diêm Vương. Bảng bên cạnh cho biết khoảng cách (AU) và vận tốc (km/s) so với Mặt Trời. Chọn tên trong khung hình, bảng hoặc danh sách để đến gần. Mặc định khoảng cách nén theo hàm logarit và kích thước phóng đại. Ở **Tỷ lệ thật**, các thiên thể có thể nhỏ hơn một điểm ảnh, hãy dùng danh sách để định vị.
+- **Tổng quan** hiển thị Mặt Trời, 8 hành tinh và hành tinh lùn Diêm Vương. Bảng bên cạnh cho biết khoảng cách (AU) và vận tốc (km/s) so với Mặt Trời. Chọn tên trong khung hình, bảng hoặc danh sách để đến gần. Mặc định khoảng cách nén theo hàm logarit và kích thước phóng đại. Ở **Tỷ lệ thật**, các thiên thể có thể nhỏ hơn một điểm ảnh, hãy dùng danh sách để định vị.
 - **Cận cảnh** theo dõi thiên thể đã chọn khi chạy thời gian. Quay bằng chuột hoặc bàn phím, cuộn để thu phóng và dùng nút tâm ngắm để đặt lại camera. **Vệ tinh** thu toàn bộ nhóm quanh hành tinh mẹ vào khung hình. Ví dụ chọn Sao Mộc để xem Io, Europa, Ganymede và Callisto.
 - **Bề mặt** đặt người quan sát tại vĩ độ và kinh độ đông đã chọn trên mặt cầu. Với các hành tinh khổng lồ, đây là cao độ quy ước gần đỉnh mây. Camera xoay theo thiên thể. Không gian bên ngoài dùng kích thước và khoảng cách thật, không mô phỏng địa hình, tán xạ khí quyển hay độ sáng biểu kiến từ các hành tinh khác. Trên Trái Đất, **Bề mặt** và **Ngắm bầu trời** cùng mở bầu trời tại điểm quan sát đã chọn. Nhấn **Trở về không gian** hoặc **Không gian** khi đang toàn màn hình để trở lại góc nhìn trước.
 - **Bóng đổ** dùng hướng sáng và bán kính trong không gian thật để xấp xỉ vùng tối và nửa tối của các thiên thể trong cùng một hệ vệ tinh. Trên Trái Đất, mô hình ước lượng phần đĩa Mặt Trời bị Mặt Trăng che từ từng điểm trên bề mặt. Tắt bóng chỉ thay đổi cách vẽ, các số đo vẫn tính ảnh hưởng của nguyệt thực. Vành Sao Thổ có bóng hai chiều giữa vành và hành tinh. Cảnh dùng phơi sáng riêng cho từng thiên thể. Số W/m² là bức xạ tới mặt phẳng vuông góc với tia nắng, quy ước 1.361 W/m² ở 1 AU, không tính che khuất.
@@ -31,7 +103,7 @@ Khi xem toàn hệ, cận cảnh hoặc nhóm vệ tinh, các hành tinh ở xa 
 
 Một thiên thể phía trước có thể che khuất mục tiêu. Khi đó, hãy trở lại và xoay camera đến vị trí khác. Đường đo, trục và quỹ đạo tạm ẩn trong lúc nhìn quanh. Bật hoặc tắt **Tên thiên thể**, **Tên sao sáng** và **Tên chòm sao** trong bảng tùy chọn. Nhãn chòm sao đặt gần một sao đại diện và tự ẩn khi thiếu chỗ. Trên bề mặt, chân trời vẫn giới hạn hướng quan sát.
 
-Để đối chiếu góc nhìn theo hình học thật, chọn **Tỷ lệ thật** trước khi nhìn quanh. Ở tỷ lệ nén, mô hình gần vẫn dùng kích thước phóng đại. Trong cận cảnh, hướng đến các hành tinh xa được tính từ vị trí camera với đơn vị khoảng cách quy đổi theo bán kính thiên thể đang xem. Ở toàn hệ nén, vị trí trên sơ đồ chỉ có tính minh họa.
+Để đối chiếu góc nhìn theo hình học thật, chọn **Tỷ lệ thật** trước khi nhìn quanh. Trong **Hệ Mặt Trời**, sơ đồ quỹ đạo nén khoảng cách của các hành tinh theo cùng một hàm. Khi bật **Nhìn quanh** từ một thiên thể, ứng dụng chuyển các hành tinh ngoài nhóm sang hướng quan sát tính từ vị trí camera với đơn vị khoảng cách quy đổi theo bán kính thiên thể đang xem. Trong **Ba thiên thể**, danh sách hướng nhìn chỉ gồm ba thiên thể của mô hình, các chòm sao, tâm Ngân Hà và các đối tượng không gian sâu.
 
 Các hành tinh nhỏ hơn vài điểm ảnh được vẽ thành điểm sáng. Mức sáng ước tính từ khoảng cách đến Mặt Trời, khoảng cách đến camera và hàm pha của quả cầu Lambert. Giá trị chuẩn tham khảo [Mallama và Hilton (2018)](https://arxiv.org/abs/1808.01973). Màn hình nén độ sáng để có thể tìm cả các hành tinh mờ. Diêm Vương dùng độ sáng minh họa. Cảnh không gian sử dụng vị trí hình học đồng thời, bỏ qua thời gian truyền ánh sáng. Chế độ ngắm bầu trời từ Trái Đất vẫn dùng mô hình quang trắc riêng.
 
@@ -108,7 +180,7 @@ Máy cần WebView2 Runtime. Khi không có WebGL 2, có thể xem số liệu v
 - Cấp sao V theo [Mallama & Hilton 2018](https://arxiv.org/abs/1808.01973), có xét khoảng cách đến Mặt Trời và người quan sát, góc pha theo từng hành tinh, vành Sao Thổ, vĩ độ trên Sao Thiên Vương và biến thiên dài hạn của Sao Hải Vương. Trục quay theo [NAIF PCK](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc). Sao Hỏa dùng suất phản chiếu trung bình, chưa tính thay đổi theo kinh độ, mùa hoặc bão bụi. Cấp V bỏ qua khí quyển và không thay đổi khi thu phóng.
 - Dùng lịch Gregory và UTC+7 cố định cho toàn kỳ. hifitime dùng bảng giây nhuận tích hợp, coi UTC bằng TAI trước các giây nhuận được hỗ trợ và duy trì độ lệch cuối bảng cho tương lai. Thời gian quá khứ là quy ước mô phỏng. Chưa tái dựng múi giờ lịch sử, UT1, hay giây nhuận tương lai. Không nhập được giây 60.
 - Tọa độ và vận tốc hình học đồng thời theo ICRF/J2000, gốc khối tâm Hệ Mặt Trời, km và km/s. Không hiệu chỉnh thời gian truyền ánh sáng hoặc quang sai. Khoảng cách là chuẩn của hiệu hai vectơ. Phần sáng bằng (1 + cos góc Mặt Trời – Mặt Trăng – Trái Đất) / 2. Tám nhãn pha dựa vào hiệu kinh độ hoàng đạo J2000, chỉ vùng pha gần nhất. Sơ đồ pha đặt phía sáng theo chiều trăng tròn dần hoặc khuyết dần. Chưa dự báo thời điểm sóc, vọng, nhật thực hoặc nguyệt thực.
-- Đổi gốc về Mặt Trời trong cảnh, hướng bắc hoàng đạo lên trên. Tỷ lệ thật dùng 10 triệu km mỗi đơn vị. Chế độ nén dùng hệ số riêng cho khoảng cách Trái Đất – Mặt Trăng và phóng đại bán kính. Quỹ đạo Trái Đất quanh Mặt Trời và Mặt Trăng quanh Trái Đất là các đường nối mẫu trong 365,256 và 27,322 ngày, dịch khoảng lấy mẫu để nằm trọn trong dữ liệu. Các đường là minh họa. Vị trí thiên thể được tính trực tiếp ở mỗi giây hiển thị, không nội suy. Khi tăng tốc, một tháng bằng 1/12 năm trung bình 365,2425 ngày. Tốc độ cao có thể bỏ qua nhiều thời điểm giữa hai khung.
+- Hướng bắc hoàng đạo ở phía trên, gốc đặt tại thiên thể được chọn hoặc tại Mặt Trời khi xem toàn hệ. Tỷ lệ thật dùng 1 triệu km mỗi đơn vị. Ở tỷ lệ nén, **Ba thiên thể** dùng 15 đơn vị cho 1 AU và 4 đơn vị cho 384.400 km giữa Trái Đất và Mặt Trăng. Bán kính Mặt Trời, Trái Đất và Mặt Trăng lần lượt là 1,9, 1 và 0,36 đơn vị. Quỹ đạo Trái Đất quanh Mặt Trời và Mặt Trăng quanh Trái Đất là các đường nối mẫu trong 365,256 và 27,322 ngày, dịch khoảng lấy mẫu để nằm trọn trong dữ liệu. Các đường là minh họa. Vị trí ba thiên thể được tính trực tiếp ở mỗi giây hiển thị. Khi tăng tốc, một tháng bằng 1/12 năm trung bình 365,2425 ngày. Tốc độ cao có thể bỏ qua nhiều thời điểm giữa hai khung.
 - Hướng Trái Đất dùng `sofars` với ma trận IAU 2006/2000A gồm tuế sai và chương động, UTC xấp xỉ UT1, bỏ qua chuyển động cực. Mặt Trăng quay đồng bộ theo hướng Trái Đất và pháp tuyến quỹ đạo tức thời. Mặt Trời quay đều theo chu kỳ 25,38 ngày với kinh tuyến gốc quy ước. Không mô phỏng chi tiết bình động và chuyển động vi sai. Nền sao trang trí.
 - Ba ảnh JPEG 2K từ [Solar System Scope](https://www.solarsystemscope.com/textures/) theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), dùng bản đồ Earth Day Map, Moon và Sun gốc, thêm ánh sáng khi dựng hình. Tài nguyên được nhúng cùng giao diện khi build.
 - Mã nguồn thư viện [ANISE 0.10.6](https://crates.io/crates/anise/0.10.6) và [hifitime 4.3.3](https://crates.io/crates/hifitime/4.3.3) được dùng nguyên bản theo [MPL 2.0](https://www.mozilla.org/MPL/2.0/).
@@ -119,6 +191,11 @@ Máy cần WebView2 Runtime. Khi không có WebGL 2, có thể xem số liệu v
 - `node scripts/horizons.mjs` dùng curl gọi [JPL Horizons](https://ssd-api.jpl.nasa.gov/doc/horizons.html) tuần tự để làm mới `src-tauri/tests/horizons.json` khi phát triển. Ghi tệp thay thế sau khi nhận đủ ba kết quả. Kiểm thử kiểm tra hệ quy chiếu, gốc, đơn vị, chế độ hình học và phiên bản DE441. Khi thay nguồn, kiểm tra lại quy ước và ngưỡng trước khi cập nhật mẫu.
 - Bốn ngày Julius TDB 2396760,5, 2451545, 2460409,25 và 2506300,5 cho mỗi thiên thể. Sai lệch chuẩn vectơ lớn nhất trên 12 mẫu DE440s so với DE441 là **0,0177994 km** và **4,9165 × 10⁻⁸ km/s**. Ngưỡng hồi quy là 0,05 km và 10⁻⁷ km/s. Kết quả này chỉ áp dụng cho các mẫu đã đo ở cùng TDB.
 - `npm run test:e2e` chạy bộ kiểm thử lịch. `node scripts/verify-sky.mjs <port>` kiểm thử trực tiếp một cửa sổ WebView2 thử nghiệm riêng mở ở lịch, có cổng CDP cục bộ. Dùng `--dark` để chọn nền tối, `--fallback` để mô phỏng thiếu WebGL 2, hoặc `--missing` trên bản sao không kèm tệp dữ liệu. Kiểm thử so sánh nội dung ghi chú trước và sau khi đổi màn hình, không ghi vào ô.
+- Dùng `--physics` để duyệt 31 thiên thể và đối chiếu các giá trị mẫu. Dùng `--hud` để kiểm tra tự ẩn, công tắc và thông tin trong F11.
+- Dùng `--deep` để kiểm tra tìm kiếm, hướng nhìn, nhãn, ảnh M31 khi bật và tắt lớp, thông tin F11 và giới hạn chân trời ở TP. Hồ Chí Minh.
+- Dùng `--views` để kiểm tra giới hạn ba thiên thể, khôi phục camera, thu nhỏ từ Trái Đất, chuyển tab trong F11 và phát liên tục.
+- Dùng `--projection` để đo hình dạng đĩa Mặt Trời, kiểm tra quán tính khi thả chuột, nhấp đúp, thu phóng theo con trỏ và chuyển phép chiếu trong F11.
+- Dùng `--zoom` để đo độ dịch chuyển của Mặt Trời và sao Aldebaran khi cuộn lệch tâm, kiểm tra nhấp đúp, quán tính, đặt lại camera và tiến sát Trái Đất ở tỷ lệ nén, Sao Hải Vương ở tỷ lệ thật trong F11. Bài thử cũng kiểm tra Ctrl + cuộn, thanh FOV, các mức đặt sẵn và cách từng tab nhớ góc nhìn.
 
 ## Kết quả kiểm tra trên Windows
 

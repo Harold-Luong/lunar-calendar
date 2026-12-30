@@ -13,6 +13,9 @@ export const planetInfo = {
 } as const;
 
 export type PlanetName = keyof typeof planetInfo;
+export const planetIds: Record<PlanetName, number> = {
+    mercury: 1, venus: 2, mars: 4, jupiter: 5, saturn: 6, uranus: 7, neptune: 8,
+};
 export interface Planet {
     name: PlanetName;
     direction: [number, number, number];

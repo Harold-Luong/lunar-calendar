@@ -7,6 +7,33 @@
 .sky-heading span, .sky-footer, .sky-info p, .phase span { color: var(--secondary); font-size: 12px }
 .sky-heading i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-right: 8px }
 .sky-heading { gap: 14px }
+.view-tabs {
+  display: flex; gap: 4px; padding: 4px; width: max-content;
+  border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+}
+.view-tabs button {
+  gap: 7px; padding: 8px 13px; border-radius: 10px; font-size: 13px;
+  white-space: nowrap; font-weight: 600; color: var(--secondary);
+}
+.view-tabs button:hover { background: var(--selected); color: var(--green) }
+.view-tabs button[aria-pressed=true] { background: var(--green); color: var(--on-green) }
+#view-slot:empty { display: none }
+#view-slot { position: absolute; z-index: 2; left: 50%; top: 15px; transform: translateX(-50%) }
+#view-slot .view-tabs { border-color: #ffffff2b; background: #0a1626d9 }
+#view-slot button { color: #d7e5f1; font-size: 12px; padding-block: 6px }
+#view-slot button:hover { background: #23445f }
+#view-slot button[aria-pressed=true] { color: #11362f; background: #b4eddd }
+.expanded .camera { top: 66px }
+.expanded .space :deep(.surface-compass) { top: 122px }
+@container (max-width: 950px) {
+  .expanded .camera { max-width: calc(100% - 224px); gap: 4px }
+  .expanded .camera button { padding-inline: 6px }
+}
+@container (max-width: 770px) {
+  .expanded .camera { top: 117px; max-width: calc(100% - 24px) }
+  .expanded .space :deep(.surface-compass) { top: 176px }
+  #view-slot button { padding-inline: 7px }
+}
 .system-switch {
   margin-right: auto; gap: 7px; font-size: 13px; font-weight: 600;
   padding: 9px 14px; border-radius: 11px; background: var(--green); color: var(--on-green);
@@ -43,7 +70,7 @@
 .sat-select { display: flex; flex-wrap: wrap; gap: 6px }
 .sat-select button { border-radius: 8px; border: 1px solid var(--line); padding: 6px 8px; font-size: 12px }
 .sat-select [aria-pressed=true] { color: var(--green); background: var(--selected); border-color: var(--green) }
-.earth-views { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px }
+.earth-views { display: grid; grid-template-columns: repeat(2,1fr); gap: 4px }
 .earth-views button { padding: 6px 2px; white-space: nowrap }
 .orbit-data { color: var(--secondary); font-size: 12px }
 .orbit-data summary { cursor: pointer; color: var(--green); font-weight: 600 }
@@ -51,6 +78,7 @@
 .sky-body { display: grid; grid-template-columns: minmax(0,1fr) clamp(310px,28vw,370px); gap: 16px }
 .viewport {
   position: relative;
+  container-type: inline-size;
   background: radial-gradient(ellipse at 70% 70%, #122c46, transparent 65%), radial-gradient(ellipse at 20% 15%, #17253e, #040913 75%);
   color: #eff8ff;
   min-height: max(425px, calc(100vh - 290px));
@@ -60,7 +88,63 @@
 .viewport.expanded { position: fixed; inset: 0; z-index: 20; min-height: 0; border: none; border-radius: 0 }
 :global(body:has(.viewport.expanded)) { overflow: hidden }
 :global(body:has(.viewport.expanded) header),
-.sky:has(.expanded) > :not(.sky-body), .sky-body:has(.expanded) > .sky-info { visibility: hidden }
+.sky:has(.expanded) > :not(.sky-body) { visibility: hidden }
+.expanded > :not(.space, .sky-status) { transition: opacity .16s }
+.controls-idle > :not(.space, .sky-status),
+.controls-idle .space :deep(:is(.look-angle, .surface-compass, .bearing)) {
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .18s, visibility 0s .18s;
+}
+.controls-idle .space, .controls-idle .space :deep(canvas) { cursor: none }
+.fullscreen-tools {
+  position: absolute; top: 15px; right: 65px; z-index: 3;
+  display: flex; gap: 8px; font-size: 13px;
+}
+.fullscreen-tools > button {
+  border-radius: 12px; width: 40px; height: 40px; background: #0a1626d9; border: 1px solid #ffffff2b;
+}
+.fullscreen-tools > button:hover { background: #23445f }
+.fullscreen-tools > button[aria-expanded=true] { background: #b4eddd; color: #11362f }
+.fullscreen-tools section {
+  position: absolute; top: 49px; right: -50px; width: min(322px, 100cqw - 30px);
+  padding: 14px 17px 16px; border-radius: 15px; border: 1px solid #ffffff30;
+  background: #0b192bf7; box-shadow: 0 12px 28px #02081255;
+  max-height: calc(100vh - 160px); overflow: auto;
+}
+.fullscreen-tools p { color: #b8cce2; line-height: 1.6; font-size: 12px; margin-top: 8px }
+.fullscreen-tools .galaxy-heading { margin-bottom: 8px }
+#display-panel {
+  --fov-line: #ffffff24; --fov-accent: #b4eddd; --fov-active: #11362f;
+  --fov-secondary: #b8cce2; --fov-bg: #ffffff10;
+}
+#display-panel :deep(.camera-options) { margin-bottom: 10px; color-scheme: dark }
+#display-panel :deep(select) { background: #172c44; color: #eef5ff }
+#display-panel > label {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 37px; cursor: pointer;
+}
+#display-panel > label + label { border-top: 1px solid #ffffff12 }
+#display-panel :deep(input[type=checkbox]) {
+  appearance: none; width: 32px; height: 18px; margin: 0; padding: 3px; border: 0;
+  background: #455971; border-radius: 10px; cursor: pointer;
+}
+#display-panel :deep(input[type=checkbox]::before) {
+  content: ""; display: block; width: 12px; height: 12px; border-radius: 50%; background: white;
+}
+#display-panel :deep(input[type=checkbox]:checked) { background: #a4e9d7 }
+#display-panel :deep(input[type=checkbox]:checked::before) { transform: translateX(14px); background: #123c37 }
+#body-panel .body-motion {
+  margin: 12px 0 0; padding-top: 12px; border-top: 1px solid #ffffff21;
+  gap: 10px; font-size: 13px; min-height: 0;
+}
+#body-panel .body-physics { padding-top: 12px; border-top: 1px solid #ffffff21 }
+#body-panel dt { color: #d0dfef }
+#body-panel dd { text-align: right }
+#body-panel .body-motion div:last-child dd { color: #a4e9d7 }
+@container (max-width: 950px) {
+  .fullscreen-tools { top: 66px; right: 15px }
+  .fullscreen-tools section { right: 0; max-height: calc(100vh - 210px) }
+}
 .fullscreen, .sky-clock {
   position: absolute;
   right: 15px;
@@ -70,20 +154,99 @@
   background: #0a1626d9;
 }
 .fullscreen { width: 40px; height: 40px }
-.fullscreen:hover, .sky-clock button:hover { background: #23445f }
+.galaxy-control {
+  position: absolute; inset: 15px auto 15px 15px; z-index: 3; font-size: 12px;
+  display: flex; align-items: flex-start; gap: 8px; pointer-events: none;
+}
+.galaxy-control > * { pointer-events: auto }
+.galaxy-control .deep-trigger { padding: 0; width: 40px }
+.galaxy-trigger {
+  height: 40px; min-width: 40px; padding: 0 10px; gap: 7px;
+  background: #0a1626d9; border: 1px solid #ffffff2b; border-radius: 12px;
+}
+.galaxy-trigger svg { color: #b4eddd }
+.galaxy-trigger:hover, .galaxy-trigger[aria-expanded=true], .galaxy-heading button:hover { background: #23445f }
+@container (max-width: 980px) {
+  .galaxy-trigger { padding: 0 }
+  .galaxy-trigger span { display: none }
+}
+#galaxy-panel, #deep-panel {
+  position: absolute; top: 49px; left: 0; width: 280px; padding: 14px 16px 16px;
+  background: #0b192bf7; color: #eef6ff; border: 1px solid #ffffff30; border-radius: 15px;
+  box-shadow: 0 12px 28px #02081255; display: grid; gap: 14px; font-size: 12px;
+}
+.galaxy-heading, .galaxy-line { display: flex; align-items: center; gap: 8px }
+.galaxy-heading { justify-content: space-between; font-size: 15px }
+.galaxy-heading button { width: 26px; height: 26px; border-radius: 7px }
+#deep-panel { width: min(340px, 100cqw - 30px); max-height: calc(100% - 49px); overflow: auto; gap: 10px; scrollbar-width: thin }
+#deep-panel input {
+  color: #eff8ff; background: #071321; padding: 9px 11px; border: 1px solid #ffffff33;
+  border-radius: 9px; font-size: 13px; width: 100%;
+}
+#deep-panel input::placeholder { color: #9fb4ce }
+#deep-panel p { color: #b8cce2; line-height: 1.6 }
+.deep-list button {
+  display: grid; width: 100%; text-align: left; gap: 10px; grid-template-columns: 38px 1fr 17px;
+  padding: 8px; font-size: 13px; border-radius: 9px;
+}
+.deep-list button:hover:enabled { background: #23445f }
+.deep-list b { color: #ffd299; font-size: 12px; text-align: center }
+.deep-list small { display: block; color: #b8cce2; font-size: 11px; font-variant-numeric: tabular-nums }
+.deep-list svg { color: #b4eddd }
+@container (max-width: 790px) {
+  .galaxy-control { flex-direction: column }
+  #deep-panel { top: 96px; max-height: calc(100% - 96px) }
+  #galaxy-panel { z-index: 1 }
+}
+#galaxy-panel button { font-size: 12px }
+#galaxy-panel button:disabled { opacity: .5; cursor: default }
+#galaxy-panel small { margin-left: auto; color: #b8cce2; font-size: 11px }
+#galaxy-panel input { accent-color: #89decb; margin: 0 }
+#galaxy-panel input[type=range] { display: block; width: 100%; margin-top: 8px; cursor: pointer }
+#galaxy-panel b { color: #89decb; float: right; font-variant-numeric: tabular-nums }
+#galaxy-panel p { color: #bdcfe2; line-height: 1.6 }
+.galaxy-modes { display: grid; grid-template-columns: 1fr 1fr; background: #06111f; border-radius: 10px; padding: 3px }
+.galaxy-modes button { padding: 7px 3px; border-radius: 8px }
+.galaxy-modes [aria-pressed=true] { color: #11362f; background: #b4eddd; font-weight: 600 }
+.galaxy-find { gap: 7px; padding: 9px; border-radius: 9px; background: #213d55 }
+.galaxy-find:hover:not(:disabled) { background: #315573 }
+.fullscreen:hover, .clock-trigger:hover, .clock-trigger[aria-expanded=true] { background: #23445f }
 .sky-clock {
   display: flex;
   align-items: center;
-  gap: 12px;
   top: auto;
-  bottom: 18px;
-  padding: 4px 4px 4px 14px;
+  bottom: 15px;
+  padding: 4px;
+  background: #0a1626f2;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.sky-clock button { width: 32px; height: 32px; border-radius: 8px }
-@media (max-width: 1050px) {
-  .sky-clock { top: 74px; bottom: auto }
+.clock-trigger { text-align: left; padding: 6px 10px; gap: 10px; border-radius: 8px; white-space: nowrap }
+.clock-trigger small { display: block; margin-top: 3px; color: #b0c5de; font-size: 11px }
+.clock-trigger svg:first-child { color: #9ce6d2 }
+.clock-trigger[aria-expanded=true] svg:last-child { transform: rotate(180deg) }
+.clock-play { margin: 0 4px 0 6px; width: 35px; height: 35px; border-radius: 9px; color: #11362f; background: #b4eddd }
+.clock-play:enabled:hover { background: #88e6ca }
+#clock-panel .timebar {
+  --field: #152a41; --border: #ffffff30; --surface: #0b192bf7; --hover: #23445f;
+  --ink: #eff8ff; --secondary: #b9cde3; --control: #eff8ff; --green: #a4ecdb;
+  --selected: #1b464b; --line: #ffffff30;
+  position: absolute; right: -1px; bottom: calc(100% + 10px); color-scheme: dark;
+  width: min(372px, calc(100vw - 30px)); max-height: calc(100vh - 162px); overflow: auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; align-items: center;
+  padding: 15px; border-radius: 15px; box-shadow: 0 12px 32px #02081255;
+}
+#clock-panel strong { grid-area: 1 / 1; font-size: 14px }
+#clock-panel .today { grid-area: 1 / 2; justify-self: end; height: 30px; padding: 0 10px; font-size: 12px }
+#clock-panel label { min-width: 0 }
+#clock-panel :is(input,select) { width: 100%; min-width: 0; padding: 0 8px; font-size: 12px }
+#clock-panel label:last-child { grid-area: 3 / 1 / 4 / 3; grid-template-columns: 1fr 1fr; align-items: center; gap: 10px }
+#clock-panel .transport { grid-area: 4 / 1 / 5 / 3; margin: 0; gap: 10px }
+#clock-panel .transport button { flex: 1; font-size: 12px }
+#clock-panel .transport [aria-pressed=true] { border-color: #86dbc5; font-weight: 600 }
+@media (max-width: 1120px) {
+  .expanded .space-hint { left: 16px; right: 318px; width: auto; text-align: left }
+  .expanded .space-hint:has(.lux-key) { padding-right: 0 }
 }
 .space.invisible { visibility: hidden }
 .space :deep(canvas) { display: block; cursor: grab }
@@ -152,11 +315,22 @@
   border-radius: 9px; font-size: 11px; pointer-events: none; font-variant-numeric: tabular-nums;
 }
 .space :deep(.look-angle) { left: auto; right: 14px }
+.zoom-level {
+  position: absolute; left: 14px; bottom: 90px; z-index: 1; pointer-events: none;
+  display: flex; gap: 7px; align-items: center; padding: 6px 10px;
+  background: #0a1626df; border: 1px solid #ffffff24; border-radius: 10px;
+  color: #b4eddd; font-size: 12px; font-variant-numeric: tabular-nums;
+}
+.zoom-level span { border-left: 1px solid #ffffff38; padding-left: 7px; color: #eef5ff }
+.viewport:not(.expanded):has(.local-site) .zoom-level { bottom: 54px }
 .expanded .space :deep(.look-angle) { left: 14px; right: auto; bottom: 54px }
 .space :deep(.bearing) { font-weight: 600; color: #f5deb2 }
 .space :deep(.star-name), .space :deep(.orbit-star) { font-size: 11px; color: #b7cef2 }
 .space :deep(.constellation-name), .space :deep(.orbit-region) { color: #83dfc7; font-size: 12px; font-weight: 600 }
 .space :deep(.body-name) { font-weight: 600 }
+.space :deep(.deep-name) { color: #ffd299; font-size: 12px; font-weight: 600 }
+.sky-options .deep-option { grid-column: 1 / -1 }
+.local-options label.deep-option::after { background: #ffd299 }
 .sights { font-size: 12px; display: grid; gap: 8px; align-content: start }
 .sights div { display: grid; grid-template-columns: 1.2fr 1fr 1fr; font-variant-numeric: tabular-nums }
 .sights div:first-child { color: var(--secondary) }
