@@ -1,5 +1,7 @@
 # V2 — 3D Astronomical Calendar for Windows
 
+See [the Windows implementation report](V2-Windows.md) for setup, resource paths, reference comparisons and verification results.
+
 ## Project Context
 
 Extend the existing calendar application with a Windows-only **Thiên văn 3D** view.
@@ -33,6 +35,16 @@ Render three bodies in the same scientific 3D scene.
 The application must display their actual astronomical positions based on NASA/JPL ephemeris data.
 
 Users must be able to select any supported date and time and observe the corresponding astronomical configuration.
+
+### Solar System view
+
+The orbital view starts at Earth. Choose **Toàn hệ** to zoom out to the Solar System or select a body directly. A single timeline and renderer cover the Sun, all eight planets, Pluto, Earth's Moon and 20 additional satellites. Earth and its Moon retain dedicated illumination, eclipse shadows and lunar photometry. **Ba thiên thể** frames the Sun, Earth and Moon together. **Bề mặt** on Earth opens the observer's sky for the selected city or custom coordinates.
+
+- The Rust snapshot includes simultaneous geometric positions in km and velocities in km/s relative to each body's parent. The airless apparent planet observations from Earth are separate.
+- DE440s supplies primary positions and system barycentres. The code estimates primary centres using secondary masses and relative positions. Offline satellite data comes from JPL Horizons and is compiled into the Windows binary. See [the data notes](V2-Windows.md) for assumptions, interpolation and validation.
+- Choose an overview, close-up, satellite group or surface viewpoint. Switch between physical and compressed scales, follow the time controls and inspect distances and speeds. Surface views use an ideal horizon, with a reference altitude for giant planets.
+- Use the compass (**Nhìn quanh**) to look around from the camera position, select a planet or constellation with **Hướng nhìn**, then return to the orbit. Distant planets are rendered as depth-tested points with approximate phase and distance-dependent brightness. Use physical scale for geometric directions. The orbital view shares the HYG stars and bilingual labels with the Earth sky.
+- To regenerate the satellite table on Windows, run `node scripts/satellite-data.mjs --fetch` after creating the Cargo target directory. Regular builds use the checked-in binary.
 
 ## 2. Technology Constraints
 

@@ -1,0 +1,9 @@
+{
+  "identifier": "sky-fullscreen",
+  "windows": ["main"],
+  "platforms": ["windows"],
+  "permissions": [
+    "core:window:allow-is-fullscreen",
+    "core:window:allow-set-fullscreen"
+  ]
+}

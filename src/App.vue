@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watchEffect } from 'vue'
 import {
   CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Circle, Moon, NotebookPen,
-  Palmtree, Search, Settings2, StickyNote, Sun, X,
+  Orbit, Palmtree, Search, Settings2, StickyNote, Sun, X,
 } from 'lucide-vue-next'
 import { calendarMonth, colors, loadEntries, saveEntry, searchable, weekdays, type Entry } from './calendar'
 
+declare const __WINDOWS_SKY__: boolean
+const Sky = __WINDOWS_SKY__ ? defineAsyncComponent(() => import('./astronomy/Sky.vue')) : null
+const skyOpen = ref(false)
 const view = ref<Awaited<ReturnType<typeof calendarMonth>>>()
 const grid = computed(() => view.value?.grid ?? [])
 const today = computed(() => view.value?.today)
@@ -128,6 +131,7 @@ function updateSettings() {
 }
 
 function onShortcut(e: KeyboardEvent) {
+  if (skyOpen.value) return
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
     openPanel('search')
@@ -135,7 +139,7 @@ function onShortcut(e: KeyboardEvent) {
 }
 
 async function refreshToday() {
-  if (!view.value || document.hidden) return
+  if (!view.value || document.hidden || skyOpen.value) return
   const currentTime = await calendarMonth(null, firstDay.value)
   if (currentTime.today !== today.value) {
     if (today.value === selected.value && !dirty.value && !saving.value) await select(null)
@@ -161,13 +165,17 @@ onUnmounted(() => {
   <header>
     <div class="wrap topbar">
       <div class="brand"><img src="/moon.svg" alt="" width="38" height="38">Lịch Việt</div>
-      <button class="search" aria-label="Tìm ghi chú" @click="openPanel('search')">
+      <button v-if="Sky && view" class="today sky-toggle" @click="skyOpen = !skyOpen">
+        <CalendarDays v-if="skyOpen" :size="17"/><Orbit v-else :size="17"/>
+        {{ skyOpen ? 'Về lịch' : 'Thiên văn 3D' }}
+      </button>
+      <button v-if="!skyOpen" class="search" aria-label="Tìm ghi chú" @click="openPanel('search')">
         <Search :size="17"/><span>Tìm ghi chú</span><kbd>Ctrl K</kbd>
       </button>
       <button class="icon theme" :aria-label="themeAction" :title="themeAction" @click="dark = !dark">
         <Sun v-if="dark" :size="19"/><Moon v-else :size="19"/>
       </button>
-      <button class="icon settings" aria-label="Tùy chỉnh lịch" @click="openPanel('settings')">
+      <button v-if="!skyOpen" class="icon settings" aria-label="Tùy chỉnh lịch" @click="openPanel('settings')">
         <Settings2 :size="20"/>
       </button>
     </div>
@@ -176,7 +184,8 @@ onUnmounted(() => {
   <div v-if="error" class="wrap error" role="alert">
     {{ error }} <button v-if="loading" @click="load">Thử lại</button>
   </div>
-  <main v-if="view" class="wrap">
+  <Sky v-if="Sky && skyOpen" :date="selected"/>
+  <main v-if="view" v-show="!skyOpen" class="wrap">
     <section class="calendar card" aria-label="Lịch tháng">
       <div class="toolbar">
         <div>

@@ -13,12 +13,14 @@
     "ios": "tauri ios",
     "data": "node scripts/calendar-data.mjs",
     "test": "cargo test --manifest-path src-tauri/Cargo.toml -p calendar-core",
+    "test:desktop": "cargo test --manifest-path src-tauri/Cargo.toml --workspace",
     "test:e2e": "cargo build --manifest-path src-tauri/Cargo.toml -p calendar-core --example bridge && playwright test"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.2.0",
     "@tauri-apps/api": "2.13.0",
     "lucide-vue-next": "0.468.0",
+    "three": "^0.188.0",
     "vue": "3.5.47"
   },
   "devDependencies": {
@@ -26,6 +28,7 @@
     "@playwright/test": "1.65.2",
     "@tauri-apps/cli": "2.13.0",
     "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-vue": "6.1.1",
     "typescript": "6.0.3",
     "vite": "8.4.5",

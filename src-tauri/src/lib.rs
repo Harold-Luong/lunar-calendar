@@ -2,6 +2,9 @@ use calendar_core::{month_view, DayEntry, Month, Store};
 use std::sync::Mutex;
 use tauri::{Manager, State};
 
+#[cfg(windows)]
+pub mod astronomy;
+
 type Database = Mutex<Store>;
 
 #[tauri::command]
@@ -29,19 +32,33 @@ fn calendar_month(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .setup(|app| {
-            let dir = app.path().app_data_dir()?;
-            std::fs::create_dir_all(&dir)?;
-            let store = Store::open(&dir.join("calendar.sqlite3"))?;
-            app.manage(Mutex::new(store));
-            Ok(())
-        })
-        .invoke_handler(tauri::generate_handler![
-            list_entries,
-            save_entry,
-            calendar_month
-        ])
+    let builder = tauri::Builder::default().setup(|app| {
+        let dir = app.path().app_data_dir()?;
+        std::fs::create_dir_all(&dir)?;
+        let store = Store::open(&dir.join("calendar.sqlite3"))?;
+        app.manage(Mutex::new(store));
+        Ok(())
+    });
+    #[cfg(windows)]
+    let builder =
+        builder
+            .manage(astronomy::Kernel::default())
+            .invoke_handler(tauri::generate_handler![
+                list_entries,
+                save_entry,
+                calendar_month,
+                astronomy::astronomy_coverage,
+                astronomy::get_astronomical_positions,
+                astronomy::orbital_paths,
+                astronomy::solar_paths
+            ]);
+    #[cfg(not(windows))]
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        list_entries,
+        save_entry,
+        calendar_month
+    ]);
+    builder
         .run(tauri::generate_context!())
         .expect("Không thể khởi động Lịch Việt");
 }
