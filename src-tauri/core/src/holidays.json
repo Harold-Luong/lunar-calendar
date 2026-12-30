@@ -1,0 +1,47 @@
+{
+  "2026-01-02": { "kind": "swapped", "name": "Tết Dương lịch · Làm bù ngày 10/01" },
+  "2026-01-03": { "kind": "weekend", "name": "Tết Dương lịch" },
+  "2026-01-04": { "kind": "weekend", "name": "Tết Dương lịch" },
+  "2026-01-10": { "kind": "working", "name": "Cho ngày nghỉ 02/01" },
+
+  "2026-02-14": { "kind": "weekend", "name": "Tết Nguyên đán" },
+  "2026-02-15": { "kind": "weekend", "name": "Tết Nguyên đán" },
+  "2026-02-16": { "kind": "holiday", "name": "Tết Nguyên đán" },
+  "2026-02-17": { "kind": "holiday", "name": "Tết Nguyên đán" },
+  "2026-02-18": { "kind": "holiday", "name": "Mùng 2 Tết" },
+  "2026-02-19": { "kind": "holiday", "name": "Mùng 3 Tết" },
+  "2026-02-20": { "kind": "holiday", "name": "Mùng 4 Tết" },
+  "2026-02-21": { "kind": "weekend", "name": "Tết Nguyên đán" },
+  "2026-02-22": { "kind": "weekend", "name": "Tết Nguyên đán" },
+
+  "2026-04-25": { "kind": "weekend", "name": "Giỗ Tổ Hùng Vương" },
+  "2026-04-27": { "kind": "compensatory", "name": "Giỗ Tổ Hùng Vương" },
+  "2026-05-02": { "kind": "weekend", "name": "Dịp 30/04 và 01/05" },
+  "2026-05-03": { "kind": "weekend", "name": "Dịp 30/04 và 01/05" },
+
+  "2026-08-22": { "kind": "working", "name": "Cho ngày nghỉ 31/08" },
+  "2026-08-29": { "kind": "weekend", "name": "Quốc khánh" },
+  "2026-08-30": { "kind": "weekend", "name": "Quốc khánh" },
+  "2026-08-31": { "kind": "swapped", "name": "Quốc khánh · Làm bù ngày 22/08" },
+  "2026-09-01": { "kind": "holiday", "name": "Quốc khánh" },
+
+  "2027-01-02": { "kind": "weekend", "name": "Tết Dương lịch" },
+  "2027-01-03": { "kind": "weekend", "name": "Tết Dương lịch" },
+
+  "2027-02-04": { "kind": "holiday", "name": "Tết Nguyên đán" },
+  "2027-02-05": { "kind": "holiday", "name": "Tết Nguyên đán" },
+  "2027-02-06": { "kind": "holiday", "name": "Tết Nguyên đán" },
+  "2027-02-07": { "kind": "holiday", "name": "Mùng 2 Tết" },
+  "2027-02-08": { "kind": "holiday", "name": "Mùng 3 Tết" },
+  "2027-02-09": { "kind": "compensatory", "name": "Tết Nguyên đán" },
+  "2027-02-10": { "kind": "compensatory", "name": "Tết Nguyên đán" },
+
+  "2027-04-17": { "kind": "weekend", "name": "Giỗ Tổ Hùng Vương" },
+  "2027-04-18": { "kind": "weekend", "name": "Giỗ Tổ Hùng Vương" },
+  "2027-05-02": { "kind": "weekend", "name": "Dịp 30/04 và 01/05" },
+  "2027-05-03": { "kind": "compensatory", "name": "Quốc tế Lao động" },
+
+  "2027-09-03": { "kind": "holiday", "name": "Quốc khánh" },
+  "2027-09-04": { "kind": "weekend", "name": "Quốc khánh" },
+  "2027-09-05": { "kind": "weekend", "name": "Quốc khánh" }
+}

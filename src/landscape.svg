@@ -1,0 +1,88 @@
+<svg viewBox="0 0 420 208" width="420" height="208" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .stars { display: none }
+    @media (prefers-color-scheme: dark) {
+      #sky stop:first-child { stop-color: #102741 }
+      #sky stop:nth-child(2) { stop-color: #254667 }
+      #sky stop:last-child { stop-color: #537da1 }
+      #far stop:first-child { stop-color: #2f5575 }
+      #far stop:last-child { stop-color: #47738b }
+      #hill stop:first-child { stop-color: #163952 }
+      #hill stop:last-child { stop-color: #336183 }
+      #water stop:first-child { stop-color: #578fa4 }
+      #water stop:last-child { stop-color: #1c4762 }
+      .stars { display: block }
+      .halo { fill: #c9ecff; opacity: .13 }
+      .orb { fill: #ffefc3 }
+      .clouds { fill: #abd3ee; opacity: .36 }
+      .birds { fill: #c2d9ee }
+      .distant-bank { fill: #25526b }
+      .reflections { fill: #a9cfe0 }
+      .forest { fill: #123247 }
+      .temple, .foreground { fill: #091f2e }
+      .bank { fill: #123849 }
+      .boat { stroke: #091f2e }
+    }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2="0.3" y2="1">
+      <stop stop-color="#e4f2e8"/><stop offset=".75" stop-color="#fff2d4"/><stop offset="1" stop-color="#ffddac"/>
+    </linearGradient>
+    <linearGradient id="far" x2="0" y2="1">
+      <stop stop-color="#80b2a0"/><stop offset="1" stop-color="#e5e8c8"/>
+    </linearGradient>
+    <linearGradient id="hill" x2=".1" y2="1">
+      <stop stop-color="#478e7f"/><stop offset="1" stop-color="#a4cabc"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#f6eaca"/><stop offset="1" stop-color="#8fbeb1"/>
+    </linearGradient>
+    <filter id="paper"><feTurbulence baseFrequency=".62" numOctaves="3" stitchTiles="stitch"/></filter>
+    <path id="bird" d="M0 0q6-2 10 4 0-6 8-9-7 5-7 12Q6 1 0 0Z"/>
+    <path id="pine" d="M0 0l-3 11 2-1-6 8 4-1-6 8 5-1-7 9 9-2v7h3v-7l9 2-7-9 5 2-5-9 4 1-6-9 3 2Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h420v208H0z"/>
+  <path class="stars" stroke="#f5faff" stroke-width="2" stroke-linecap="round" opacity=".7"
+    d="M22 23h0M93 14h0M142 21h0M203 12h0M216 94h0M235 25h0M268 17h0M276 80h0M312 12h0M346 21h0M367 39h0M388 14h0M378 60h0"/>
+  <circle class="halo" fill="#ffe5aa" opacity=".48" cx="322" cy="70" r="46"/>
+  <circle class="orb" fill="#f7b35f" cx="322" cy="70" r="35"/>
+  <path class="clouds" fill="#fff4d8" opacity=".7" d="M236 62q14-4 24-3 11-7 19-1 29 1 43 5ZM309 84q11-4 23-3 6-5 19-3 8-5 18-1l51 7Z"/>
+  <g class="birds" fill="#416963">
+    <use href="#bird" transform="translate(237 48) rotate(8) scale(.86)"/>
+    <use href="#bird" transform="translate(254 34) scale(.65)"/>
+    <use href="#bird" transform="translate(271 44) rotate(14) scale(.45)"/>
+  </g>
+  <path fill="url(#far)" d="M42 167q24-10 40-10c30 0 54-19 72-21s16 3 26 2c20-2 31-17 45-19 16-2 15 4 26 0 18-10 35-23 46-23 15 1 35 23 50 14 13-6 50-24 73-23v85H42Z"/>
+  <path fill="url(#hill)" d="M420 38c-21 5-28 28-44 31-20 5-18 21-46 33-19 8-21 23-43 27-22 4-38 19-75 21l-50 18h258Z"/>
+  <path class="distant-bank" fill="#6fa89a" d="M0 117c23 1 49 14 70 22 20 6 26 0 46 9s47 14 83 21H0Z"/>
+  <path fill="url(#water)" d="M0 162h420v46H0z"/>
+  <path class="reflections" fill="#faf5da" d="M161 168h148l-91 3 33 3-104-1 46-3ZM260 186l53-3-8-2 48 2ZM139 191l80 1-23 2ZM244 201l45-2 38 2Z"/>
+  <g class="forest" fill="#337d70">
+    <path d="M420 97c-22 3-45 16-58 29-22 21-48 14-62 22-8 4-20 6-29 8-10 2-29 2-48 7l197 3Z"/>
+    <use href="#pine" transform="translate(401 67) scale(1.6)"/>
+    <use href="#pine" transform="translate(384 90) scale(1.2)"/>
+    <use href="#pine" transform="translate(374 110) scale(.7)"/>
+    <use href="#pine" transform="translate(324 119) scale(.65)"/>
+    <use href="#pine" transform="translate(315 130) scale(.42)"/>
+    <use href="#pine" transform="translate(300 131) scale(.54)"/>
+    <use href="#pine" transform="translate(291 138) scale(.4)"/>
+  </g>
+  <g class="temple" fill="#205f56" transform="translate(354 88)">
+    <path d="M0-7 2 3Q10 12 20 10L14 14H-14L-20 10Q-10 12-2 3Z"/>
+    <path d="M-10 13h20v8h-20zM-12 27h24v10h-24zM-14 41h28v15h-28Z"/>
+    <path d="M-11 19Q-17 25-25 22L-18 28H18L25 22Q17 25 11 19ZM-13 34Q-23 40-29 36L-22 43H22L29 36Q23 40 13 34Z"/>
+    <path stroke="#ffc481" stroke-width="2.5" d="M-5 15v5M0 15v5M5 15v5M-6 30v4M0 30v4M6 30v4M-8 45v6M0 45v6M8 45v6"/>
+  </g>
+  <path class="bank" fill="#30796b" d="M0 145q42 3 73 19c16 6 59 7 85 15H0Z"/>
+  <g class="foreground" fill="#1b5c52">
+    <path d="M0 166c51 1 82 21 112 23 41 3 44 11 85 19H0Zm420-26c-18 1-31 14-42 17s-16 0-29 10l-36 6 107 7Z"/>
+    <use href="#pine" transform="translate(20 119) scale(1.72)"/>
+    <use href="#pine" transform="translate(43 145) scale(1.03)"/>
+    <use href="#pine" transform="translate(57 154) scale(.9)"/>
+    <use href="#pine" transform="translate(73 165) scale(.66)"/>
+    <path d="M194 181q16 3 40-1l-6 5h-28zM204 181q6-13 17 0Z"/>
+    <path class="boat" stroke="#1b5c52" stroke-width="1.3" d="m223 179 1-6 3 7M219 175l16 11"/>
+    <path d="m220 173 4-3 4 3Z"/>
+  </g>
+  <path opacity=".095" filter="url(#paper)" d="M0 0h420v208H0z"/>
+</svg>
