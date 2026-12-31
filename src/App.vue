@@ -163,8 +163,9 @@ onUnmounted(() => {
 
 <template>
   <header>
-    <div class="wrap topbar">
-      <div class="brand"><img src="/moon.svg" alt="" width="38" height="38">Lịch Việt</div>
+    <div class="wrap topbar" :class="{ 'sky-header': skyOpen }">
+      <div class="brand"><img src="/moon.svg" alt="" width="38" height="38">{{ skyOpen ? 'Thiên văn 3D' : 'Lịch Việt' }}</div>
+      <div v-if="skyOpen" id="sky-navigation"></div>
       <button v-if="Sky && view" class="today sky-toggle" @click="skyOpen = !skyOpen">
         <CalendarDays v-if="skyOpen" :size="17"/><Orbit v-else :size="17"/>
         {{ skyOpen ? 'Về lịch' : 'Thiên văn 3D' }}

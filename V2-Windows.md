@@ -4,21 +4,27 @@
 
 Từ Lịch Việt, chọn một ngày rồi mở **Thiên văn 3D**. Giờ ban đầu lấy theo đồng hồ hiện tại ở UTC+7. Nút **Hiện tại** đặt lại cả ngày và giờ. **Về lịch** giữ nguyên ngày đã chọn và bản nháp. Phạm vi của lịch âm và ghi chú vẫn là 1900–2198.
 
+Ở chế độ cửa sổ, bảng bên phải có ba thẻ. **Thông tin** hiển thị mục tiêu đang chọn. **Hiển thị** quản lý quỹ đạo, tỷ lệ, ánh sáng và nhãn. **Camera** điều chỉnh phép chiếu, quán tính và góc nhìn. Bấm nút ở cạnh **Tập trung** để thu gọn hoặc mở lại bảng. Nút **Trợ giúp** liệt kê phím tắt. **Nguồn dữ liệu** cho biết phạm vi thời gian và nguồn bản đồ.
+
+**Hệ Mặt Trời** và **Ba thiên thể** mặc định hiện quỹ đạo và tên thiên thể, ẩn tên sao và chòm sao. Đường đo bật sẵn trong **Ba thiên thể**. **Ngắm bầu trời** hiện tên sao sáng, chòm sao và các vật thể sâu. Các chế độ giữ riêng lựa chọn nhãn và quỹ đạo trong phiên.
+
 | Thao tác | Cách thực hiện |
 | --- | --- |
+| Tìm thiên thể | Nhấn Ctrl + K hoặc bấm ô tìm kiếm, gõ tên, dùng ↑ ↓ và Enter để chọn |
+| Quan sát trong cửa sổ | Bấm **Tập trung** để ẩn bảng và các thanh công cụ. Nhấn Esc để trở về |
 | Mở hoặc thu toàn màn hình | Nhấn F11 hoặc nút ở góc trên bên phải khung 3D |
-| Ẩn và hiện điều khiển | Sau 4 giây không thao tác, thanh công cụ, đồng hồ và các bảng tạm ẩn. Di chuột hoặc nhấn phím để hiện lại. Mô phỏng vẫn chạy và các nhãn đang bật vẫn hiện |
-| Tùy chỉnh hiển thị | Bấm biểu tượng thanh trượt ở góc trên bên phải để bật, tắt quỹ đạo, đường đo, trục tọa độ, tên thiên thể, tên sao sáng, tên chòm sao, thiên thể không gian sâu và bóng đổ. Các lựa chọn được giữ khi thoát F11 |
+| Ẩn và hiện điều khiển trong F11 | Sau 4 giây không thao tác, thanh công cụ, đồng hồ và các bảng tạm ẩn. Di chuột hoặc nhấn phím để hiện lại. Mô phỏng vẫn chạy và các nhãn đang bật vẫn hiện |
+| Tùy chỉnh hiển thị trong F11 | Bấm biểu tượng thanh trượt ở góc trên bên phải để bật, tắt quỹ đạo, đường đo, trục tọa độ, tên thiên thể, tên sao sáng, tên chòm sao, thiên thể không gian sâu và bóng đổ. Các lựa chọn được giữ khi thoát F11 |
 | Đổi tỷ lệ trong F11 | Ở góc nhìn quỹ đạo của **Hệ Mặt Trời** hoặc **Ba thiên thể**, mở **Tùy chỉnh hiển thị** và bật **Tỷ lệ thật**. Tắt để trở về khoảng cách nén và kích thước phóng đại. Mỗi tab giữ lựa chọn riêng trong phiên |
 | Thông tin thiên thể | Bấm biểu tượng **ⓘ** cạnh nút thanh trượt. Chọn mục tiêu trong danh sách để xem số liệu mới ngay trong bảng |
 | Chỉnh thời gian khi xem toàn màn hình | Bấm đồng hồ ở góc dưới bên phải để chọn ngày giờ UTC+7, tốc độ phát và chạy ngược hoặc xuôi. Nút phát và tạm dừng nằm cạnh đồng hồ. Các thiết lập vẫn giữ nguyên khi thoát toàn màn hình |
 | Quay lại bố cục bình thường | Nhấn Esc để đóng bảng đang mở, sau đó nhấn Esc để thoát toàn màn hình |
 | Xoay camera ngang hoặc dọc | Nhấn ← → ↑ ↓ hoặc kéo chuột trái |
-| Bật hoặc tắt quán tính | Trong bảng bên phải hoặc **F11 → Tùy chỉnh hiển thị**, bật **Quán tính camera** để camera trượt thêm rồi chậm dần sau khi thả chuột. Tắt để dừng ngay |
+| Bật hoặc tắt quán tính | Trong thẻ **Camera** hoặc **F11 → Tùy chỉnh hiển thị**, bật **Quán tính camera** để camera trượt thêm rồi chậm dần sau khi thả chuột. Tắt để dừng ngay |
 | Đổi phép chiếu | Chọn **Kiểu phép chiếu** trong cùng bảng. Ứng dụng ghi nhớ riêng lựa chọn cho quỹ đạo và cho nhóm góc nhìn tại chỗ trong phiên |
 | Dịch khung hình | Giữ Shift và nhấn phím mũi tên hoặc kéo chuột phải |
 | Thu phóng theo con trỏ | Đặt con trỏ lên vị trí muốn xem rồi cuộn bánh xe. Trong góc nhìn quỹ đạo, camera di chuyển theo hướng trỏ. Khi ngắm bầu trời, camera giữ nguyên vị trí quan sát và thay đổi góc nhìn |
-| Đổi góc nhìn dọc (FOV) | Khi xem quỹ đạo, giữ Ctrl và cuộn trên khung 3D để thay đổi góc nhìn từ 10° đến 120° tại chỗ. Cuộn lên để thu hẹp, cuộn xuống để mở rộng. Thanh **Góc nhìn (FOV)** nằm trong bảng bên phải hoặc trong **Tùy chỉnh hiển thị** khi bật F11 |
+| Đổi góc nhìn dọc (FOV) | Khi xem quỹ đạo, giữ Ctrl và cuộn trên khung 3D để thay đổi góc nhìn từ 10° đến 120° tại chỗ. Cuộn lên để thu hẹp, cuộn xuống để mở rộng. Thanh **Góc nhìn (FOV)** nằm trong thẻ **Camera** hoặc trong **Tùy chỉnh hiển thị** khi bật F11 |
 | Từ tổng quan đến sát bề mặt | Chọn **Hệ Mặt Trời → Tổng quan**. Trỏ vào đĩa hoặc chấm sáng của hành tinh rồi cuộn lên liên tục. Camera đi nhanh ở xa và giảm bước di chuyển khi đến gần. Cuộn xuống để lùi ra |
 | Chọn tâm quan sát | Nhấp đúp trực tiếp vào đĩa thiên thể để đưa nó vào giữa khung hình. Khi quan sát từ bề mặt, thao tác này hướng camera về phía mục tiêu |
 | Đặt lại góc nhìn | Nhấn nút tâm ngắm **Đặt lại camera** để khôi phục góc nhìn mặc định của chế độ hiện tại. Trong **Ngắm bầu trời**, góc nhìn trở về 78° |
@@ -54,13 +60,13 @@ Trong cùng phiên Thiên văn 3D, mỗi chế độ nhớ góc xoay, mức thu 
 
 **Ba thiên thể** giữ tỷ lệ phóng đại riêng của mô hình Trái Đất và Mặt Trăng trước đây. Cả hai tab không gian dùng chung mô hình chiếu sáng chi tiết trên Trái Đất. Nền Gaia, sao, chòm sao và tìm kiếm thiên thể không gian sâu có trong cả ba chế độ.
 
-### Tìm thiên hà, tinh vân và cụm sao
+### Tìm hành tinh, vệ tinh, sao, chòm sao và thiên thể không gian sâu
 
-Bấm **kính lúp** cạnh nút **Ngân Hà**. Nhập mã, tên tiếng Việt có hoặc không dấu, hoặc tên tiếng Anh rồi chọn một dòng để phóng gần. Ví dụ, `M31`, `tien nu`, `NGC 224` và `Andromeda` đều tìm thấy thiên hà Tiên Nữ. Nhãn màu vàng kèm mã chỉ thiên thể cụ thể. Nhãn xanh **Andromeda (Tiên Nữ)** đánh dấu chòm sao.
+Nhấn **Ctrl + K** từ cửa sổ thường hoặc trong F11. Gõ `Orion` để tìm chòm Lạp Hộ, tinh vân M42 và các sao có tên trong chòm như Rigel. Nhập mã, tên tiếng Việt có hoặc không dấu, hoặc tên tiếng Anh rồi chọn một dòng để phóng gần. Ví dụ, `M31`, `tien nu`, `NGC 224` và `Andromeda` đều tìm thấy thiên hà Tiên Nữ. Nhãn màu vàng kèm mã chỉ thiên thể cụ thể. Nhãn xanh **Andromeda (Tiên Nữ)** đánh dấu chòm sao.
 
 Trong không gian, tìm kiếm tự mở **Nhìn quanh**. Bạn cũng có thể chọn mục tiêu trong **Hướng nhìn**. Một hành tinh phía trước có thể che thiên thể. Khi đó, chọn **Trở lại**, xoay sang phía khác và tìm lại. Trên bề mặt, danh sách báo độ cao và khóa các mục tiêu có tâm dưới chân trời. Từ TP. Hồ Chí Minh, thử **23:30 ngày 10/10/2026** để tìm M31. Kéo chuột hoặc nhấn phím mũi tên để đổi hướng. Cuộn để chỉnh góc nhìn.
 
-Bật hoặc tắt **Thiên thể không gian sâu** trong bảng tùy chọn thường hoặc trong **Tùy chỉnh hiển thị** của F11. Tìm một thiên thể sẽ bật lại lớp này. Khi bám theo mục tiêu, bấm **ⓘ** trong F11 để xem tọa độ, kích thước góc và cấp sao V. Xem [dữ liệu và nguồn ảnh khảo sát](src/astronomy/DEEP-SKY.md).
+Bật hoặc tắt **Thiên thể không gian sâu** trong thẻ **Hiển thị** hoặc trong **Tùy chỉnh hiển thị** của F11. Tìm một thiên thể sẽ bật lại lớp này. Khi bám theo mục tiêu, bấm **ⓘ** trong F11 để xem tọa độ, kích thước góc và cấp sao V. Xem [dữ liệu và nguồn ảnh khảo sát](src/astronomy/DEEP-SKY.md).
 
 ### Đọc thông số khi xem toàn màn hình
 
@@ -72,7 +78,7 @@ Trái Đất, Diêm Vương và các vệ tinh ngoài hệ Trái Đất dùng h�
 
 ### Khối lượng và thông số vật lý
 
-Trong F11, bấm **ⓘ**. Ở chế độ cửa sổ, chọn thiên thể rồi mở **Thông số** trong bảng bên cạnh. Cả hai dùng chung dữ liệu ngoại tuyến cho Mặt Trời, 8 hành tinh, Diêm Vương và 21 vệ tinh.
+Trong F11, bấm **ⓘ**. Ở chế độ cửa sổ, chọn thiên thể rồi mở **Thông tin**. Khối lượng và bán kính hiện ngay trên đầu bảng. Mở **Thông số kỹ thuật** để xem thêm. Cả hai dùng chung dữ liệu ngoại tuyến cho Mặt Trời, 8 hành tinh, Diêm Vương và 21 vệ tinh.
 
 Ứng dụng lấy tham số hấp dẫn của từng thiên thể từ [NASA/JPL NAIF gm_de440.tpc](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc) ngày 14/12/2022. Các mục hành tinh 1–9 trong ứng dụng dùng mã NAIF 199–999 để loại khối lượng vệ tinh khỏi số liệu hành tinh. Các giá trị được lưu tại `src/astronomy/physicalProperties.ts`. Phần tính quỹ đạo tiếp tục dùng DE440s như trước.
 

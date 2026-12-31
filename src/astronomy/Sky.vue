@@ -2,7 +2,8 @@
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import { ArrowLeft, ArrowRight, ChevronUp, Clock3, Compass, Crosshair, Info, Maximize, Minimize, Orbit, Pause, Play, Ruler, Search, SlidersHorizontal, Stars, Telescope, X, ZoomIn } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, ChevronUp, Clock3, Compass, Crosshair, Info, Maximize, Minimize, Orbit, Pause, Play, Search, SlidersHorizontal, Stars, Telescope, X, ZoomIn, PanelRightClose, PanelRightOpen, CircleHelp, Database, Focus, Camera, ChevronRight } from 'lucide-vue-next'
+import { buildCatalog, matchCatalog, type SearchItem } from './searchCatalog'
 import { getBodyInfo } from './bodyInfo'
 import BodyPhysics from './BodyPhysics.vue'
 import FovControl from './FovControl.vue'
@@ -11,9 +12,9 @@ import { orbitFov, wheelPixels } from './cameraPointer'
 import { centreICRS } from './milkyWay'
 import { deepCatalog, type DeepCode, type DeepObject } from './deepSky'
 import { createScene, type Display, type Snapshot } from './scene'
-import { magnitudeLimit, planetDistance, planetInfo, planetLabel, type Planet } from './planets'
+import { magnitudeLimit, planetIds, planetDistance, planetInfo, planetLabel, type Planet } from './planets'
 import { constellations } from './skyNames'
-import { AU, familyOf, ids, isEarthSky, normKm, parentOf, primaries, size, specs, trioIds, type SolarPath } from './systemData'
+import { AU, familyOf, ids, isEarthSky, parentOf, primaries, size, specs, trioIds, type SolarPath } from './systemData'
 
 const props = defineProps<{ date: string }>()
 const speeds = [
@@ -24,7 +25,7 @@ const orbitOptions = { paths: 'Quỹ đạo', lines: 'Đường đo', axes: 'Tr�
 const display = reactive<Display>({
     projection: 'perspective', skyProjection: 'perspective', inertia: true,
     galaxy: { enabled: true, intensity: 100, longExposure: false },
-    starNames: true, constellationNames: true, planetNames: true, deepSky: true,
+    starNames: false, constellationNames: false, planetNames: true, deepSky: true, deepNames: false,
     paths: true, lines: false, axes: false, physical: false, moonlight: true, exposure: 'enhanced',
     solar: { view: 'system', target: 3, mode: 'close', latitude: 0, longitude: 0, labels: true, shadows: true, lookAround: false }
 })
@@ -41,6 +42,8 @@ function aim(event: Event) {
         select.value = ''
         return
     }
+    if (select.value in constellations) display.constellationNames = true
+    if (select.value === 'galaxy') display.galaxy.enabled = true
     scene?.aim(select.value)
     deepFocus.value = undefined
     tracked.value = scene?.trackedId || 0
@@ -110,7 +113,6 @@ function onWheel(event: WheelEvent) {
     if (delta) fov.value += Math.sign(delta) * Math.max(1, Math.round(Math.abs(delta) / 25))
 }
 const snapshot = shallowRef<Snapshot>()
-const selected = computed(() => snapshot.value?.system.find(b => b.id === solar.target))
 const overview = computed(() => snapshot.value?.system.filter(b => b.parent === 10) ?? [])
 function selectBody(id: number, mode: Display['solar']['mode'] = 'close') {
     if (trio.value && !trioIds.includes(id)) return
@@ -132,15 +134,84 @@ const deepInput = ref<HTMLInputElement>()
 const deepQuery = ref('')
 const deepFocus = ref<DeepCode>()
 const deepInfo = computed(() => deepCatalog.find(d => d.code === deepFocus.value))
-function searchKey(text: string) {
-    return text.toLowerCase().normalize('NFD').replace(/đ/g, 'd').replace(/[^a-z0-9]/g, '')
+const panel = ref<'info' | 'display' | 'camera'>('info')
+const collapsed = ref(window.innerWidth <= 1000)
+const focusMode = ref(false)
+const guide = ref<'help' | 'sources'>()
+const guideDialog = ref<HTMLDialogElement>()
+function openGuide(kind: 'help' | 'sources') {
+    guide.value = kind
+    guideDialog.value?.showModal()
 }
-const deepResults = computed(() => {
+function focusOnly(enabled: boolean) {
+    focusMode.value = enabled
+    deepMenu.value = galaxyMenu.value = planetMenu.value = false
+    host.value?.focus({ preventScroll: true })
+}
+const catalog = shallowRef<SearchItem[]>([])
+const skyKey = ref('')
+const skyInfo = computed(() => skyKey.value ? catalog.value.find(item => item.key === skyKey.value) : undefined)
+const resultIndex = ref(0)
+const matches = computed(() => matchCatalog(catalog.value, deepQuery.value))
+const results = computed(() => {
     if (!deepMenu.value || !snapshot.value) return []
-    const term = searchKey(deepQuery.value)
-    return deepCatalog.filter(d => searchKey(d.code + d.name + d.alias).includes(term))
-        .map(obj => ({ obj, altitude: scene?.deepAltitude(obj.code) ?? null }))
+    return matches.value.map(item => {
+        let note = '', disabled = false
+        if (item.kind === 'body') {
+            if (localSky.value) {
+                const found = planetList.value.find(({ p }) => planetIds[p.name] === item.id)
+                if (found) note = found.blocked
+                else if (item.id === 10 || item.id === 301) {
+                    if ((horizon.value?.[item.id === 10 ? 'sun' : 'moon'].altitude ?? 0) < 0) note = 'Dưới chân trời'
+                } else note = 'Mở Hệ Mặt Trời'
+                disabled = !!note && note !== 'Mở Hệ Mặt Trời'
+            } else if (trio.value && !trioIds.includes(item.id)) note = 'Mở Hệ Mặt Trời'
+        } else if (surface.value) {
+            const altitude = item.kind === 'galaxy' && localSky.value ? centreAltitude.value : scene?.deepAltitude(item.key)
+            if (altitude != null) {
+                disabled = altitude < 0
+                note = disabled ? 'Dưới chân trời' : 'Cao ' + angleText(altitude)
+            }
+        }
+        return { item, note, disabled }
+    })
 })
+watch(deepQuery, () => {
+    resultIndex.value = 0
+    document.querySelector('.deep-list')?.scrollTo(0, 0)
+})
+function stepResult(step: number) {
+    const n = results.value.length
+    if (!n) return
+    resultIndex.value = (resultIndex.value + step + n) % n
+    document.getElementById('match-' + resultIndex.value)?.scrollIntoView({block:'nearest'})
+}
+async function goToResult(index: number) {
+    const choice = results.value[index]
+    if (!choice || choice.disabled) return
+    const { item } = choice
+    panel.value = 'info'
+    if (item.kind === 'body') {
+        const found = planetList.value.find(({ p }) => planetIds[p.name] === item.id)
+        if (localSky.value && found) trackPlanet(found.p)
+        else if (localSky.value && (item.id === 10 || item.id === 301)) scene?.look(item.id === 10 ? 'sun' : 'moon')
+        else {
+            if (localSky.value || (trio.value && !trioIds.includes(item.id))) switchView('system')
+            selectBody(item.id)
+        }
+    } else if (item.kind === 'deep') await findDeep(item.code)
+    else if (item.kind === 'galaxy') await findGalaxy()
+    else {
+        if (item.kind === 'region') display.constellationNames = true
+        else display.starNames = true
+        if (!surface.value) solar.lookAround = true
+        await nextTick()
+        if (localSky.value) scene?.look(`sky:${item.key}`)
+        else if (scene?.aim(item.key) === false) return
+    }
+    deepMenu.value = false
+    host.value?.focus({preventScroll:true})
+}
 const angleText = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + '°'
 const sizeText = (d: DeepObject) => angleText(d.major) + (d.major === d.minor ? '' : ' × ' + angleText(d.minor))
 async function toggleDeepMenu() {
@@ -149,13 +220,14 @@ async function toggleDeepMenu() {
     deepMenu.value = !deepMenu.value
     if (deepMenu.value) {
         deepQuery.value = ''
+        resultIndex.value = 0
         await nextTick()
         deepInput.value?.focus({ preventScroll: true })
     }
 }
 async function findDeep(code: DeepCode) {
     if ((scene?.deepAltitude(code) ?? 0) < 0) return
-    display.deepSky = true
+    display.deepSky = display.deepNames = true
     if (!surface.value) solar.lookAround = true
     await nextTick()
     if (localSky.value) scene?.look(code)
@@ -167,9 +239,16 @@ async function findDeep(code: DeepCode) {
 const toolPanel = ref<'display' | 'info' | null>(null)
 const tracked = ref(0)
 const bodyInfo = computed(() => {
-    if (toolPanel.value !== 'info' || !snapshot.value || deepInfo.value) return null
+    if ((expanded.value && toolPanel.value !== 'info') || !snapshot.value || deepInfo.value || skyInfo.value) return null
     const id = tracked.value || solar.target || 10
     return getBodyInfo(snapshot.value, id, sites[siteIndex.value].name)
+})
+const solarFlux = computed(() => {
+    const id = bodyInfo.value?.id
+    const state = snapshot.value?.system.find(b => b.id === id)
+    if (!snapshot.value || !state) return '—'
+    const distance = id === 301 ? snapshot.value.sun_moon : size(state.position)
+    return (1361 * (AU / distance) ** 2).toLocaleString('vi-VN', { maximumSignificantDigits: 4 })
 })
 function toggleTool(panel: 'display' | 'info') {
     deepMenu.value = false
@@ -193,7 +272,8 @@ watch(expanded, () => {
 const galaxyWidth = ref(0)
 const belowHorizon = ref(false)
 const centreAltitude = computed(() => {
-    if (!localSky.value || !horizon.value) return null
+    if (!localSky.value) return surface.value ? scene?.deepAltitude('galaxy') ?? null : null
+    if (!horizon.value) return null
     const up = horizon.value.up
     const dot = centreICRS.reduce((sum, c, i) => sum + c * up[i], 0)
     return Math.asin(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI
@@ -277,6 +357,7 @@ let playback = 0
 async function toggleFullscreen() {
     if (switching) return
     switching = true
+    focusMode.value = false
     timeMenu.value = false
     try {
         const win = getCurrentWindow()
@@ -300,7 +381,20 @@ async function toggleFullscreen() {
 }
 
 function onKey(event: KeyboardEvent) {
+    if (guideDialog.value?.open) return
     if (expanded.value) wakeControls()
+    if (event.ctrlKey && event.key.toLowerCase() === 'k' && snapshot.value && !graphicsError.value) {
+        event.preventDefault()
+        if (focusMode.value) focusOnly(false)
+        if (!deepMenu.value) void toggleDeepMenu()
+        else deepInput.value?.select()
+        return
+    }
+    if (event.key === 'Escape' && focusMode.value && !expanded.value) {
+        event.preventDefault()
+        focusOnly(false)
+        return
+    }
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
     if (event.key === 'Escape' && deepMenu.value) {
         event.preventDefault()
@@ -358,21 +452,30 @@ function setTime(seconds: number) {
     clock.value = value.slice(11)
 }
 type View = Display['solar']['view']
-type ViewSettings = Pick<Display['solar'], 'target' | 'mode' | 'lookAround'> & { physical: boolean }
-const viewSettings: Record<View, ViewSettings> = {
-    system: { target: 3, mode: 'close', lookAround: false, physical: false },
-    trio: { target: 3, mode: 'alignment', lookAround: false, physical: false },
-    sky: { target: 3, mode: 'surface', lookAround: false, physical: true },
+function viewOptions(names: boolean, lines = false) {
+    return { paths: true, lines, axes: false, starNames: names, constellationNames: names, deepNames: names,
+        deepSky: true, labels: true, shadows: true, galaxy: true }
 }
+const viewSettings = {
+    system: { ...viewOptions(false), target: 3, mode: 'close', lookAround: false, physical: false },
+    trio: { ...viewOptions(false, true), target: 3, mode: 'alignment', lookAround: false, physical: false },
+    sky: { ...viewOptions(true), target: 3, mode: 'surface', lookAround: false, physical: true },
+} satisfies Record<View, ReturnType<typeof viewOptions> & Pick<Display['solar'],'target'|'mode'|'lookAround'> & {physical:boolean}>
 let returnView: View = 'system'
 function switchView(view: View) {
     if (solar.view === view) return
-    const { target, mode, lookAround } = solar
-    viewSettings[solar.view] = { target, mode, lookAround, physical: display.physical }
+    const { target, mode, lookAround, labels, shadows } = solar
+    const { paths, lines, axes, starNames, constellationNames, deepNames, deepSky, physical } = display
+    Object.assign(viewSettings[solar.view], { target, mode, lookAround, labels, shadows, paths, lines, axes, starNames,
+        constellationNames, deepNames, deepSky, physical, galaxy: display.galaxy.enabled })
     if (view === 'sky') returnView = solar.view
-    const { physical, ...settings } = viewSettings[view]
-    Object.assign(solar, settings, { view })
-    display.physical = physical
+    const next = viewSettings[view]
+    Object.assign(solar, { target: next.target, mode: next.mode, lookAround: next.lookAround,
+        labels: next.labels, shadows: next.shadows, view })
+    for (const key of ['paths','lines','axes','starNames','constellationNames','deepNames','deepSky','physical'] as const)
+        display[key] = next[key]
+    display.galaxy.enabled = next.galaxy
+    panel.value = 'info'
     planetMenu.value = galaxyMenu.value = deepMenu.value = timeMenu.value = false
     toolPanel.value = null
     tracked.value = 0
@@ -467,7 +570,12 @@ onMounted(async () => {
         range.value = coverage
         try {
             scene = createScene(host.value!, msg => { if (!disposed) graphicsError.value = msg }, selectBody,
-                width => { galaxyWidth.value = width }, findDeep, showZoom)
+                width => { galaxyWidth.value = width }, findDeep, showZoom, (id, deep, key) => {
+                    tracked.value = id
+                    deepFocus.value = deep
+                    skyKey.value = key
+                })
+            catalog.value = buildCatalog(scene.namedStars)
         } catch {
             graphicsError.value = 'Không khởi tạo được WebGL 2. Bạn vẫn có thể tra cứu số liệu hoặc quay về lịch.'
         }
@@ -488,10 +596,9 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div class="wrap sky">
+    <div class="wrap sky" :class="{ 'focus-only': focusMode, 'side-hidden': collapsed }">
         <div class="sky-heading">
-            <h1>Thiên văn 3D</h1>
-            <Teleport defer to="#view-slot" :disabled="!expanded">
+            <Teleport defer :to="expanded ? '#view-slot' : '#sky-navigation'">
                 <nav class="view-tabs" aria-label="Chế độ quan sát">
                     <button :aria-pressed="solar.view === 'system'" @click="switchView('system')">
                         <Orbit :size="16" />Hệ Mặt Trời
@@ -506,7 +613,14 @@ onUnmounted(() => {
                     </button>
                 </nav>
             </Teleport>
-            <span><i></i> NASA / JPL · DE440s · Ngoại tuyến</span>
+            <div id="finder-slot"></div>
+            <button @click="openGuide('help')"><CircleHelp :size="16" />Trợ giúp</button>
+            <button @click="openGuide('sources')"><Database :size="16" />Nguồn dữ liệu</button>
+            <button :disabled="!snapshot || !!graphicsError" @click="focusOnly(true)"><Focus :size="16" />Tập trung</button>
+            <button :aria-expanded="!collapsed" :title="collapsed ? 'Mở bảng bên phải' : 'Thu gọn bảng bên phải'"
+                :aria-label="collapsed ? 'Mở bảng bên phải' : 'Thu gọn bảng bên phải'" @click="collapsed = !collapsed">
+                <PanelRightOpen v-if="collapsed" :size="18" /><PanelRightClose v-else :size="18" />
+            </button>
         </div>
         <div class="sky-body">
             <div class="viewport card" :class="{ expanded, 'controls-idle': expanded && controlsIdle && snapshot && !graphicsError }"
@@ -568,7 +682,7 @@ onUnmounted(() => {
                     </template>
                     <button v-if="!surface" class="look-around" aria-label="Nhìn quanh"
                         title="Nhìn quanh từ vị trí hiện tại" @click="lookAround">
-                        <Compass :size="16" />
+                        <Compass :size="16" />Nhìn quanh
                     </button>
                     <button aria-label="Đặt lại camera" title="Đặt lại camera" @click="resetCamera">
                         <Crosshair :size="16" />
@@ -602,76 +716,76 @@ onUnmounted(() => {
                         <p>Cấp V càng nhỏ, hành tinh càng sáng. Chọn một hàng để phóng gần và bám theo.</p>
                     </section>
                 </div>
-                <div v-if="snapshot && !graphicsError" class="galaxy-control">
-                    <button class="galaxy-trigger" aria-label="Dải Ngân Hà" title="Dải Ngân Hà"
-                        :aria-expanded="galaxyMenu" :aria-controls="galaxyMenu ? 'galaxy-panel' : undefined"
-                        @click="galaxyMenu = !galaxyMenu; planetMenu = false; deepMenu = false; belowHorizon = false">
-                        <Stars :size="19" /><span>Ngân Hà</span>
-                    </button>
-                    <button class="galaxy-trigger deep-trigger" aria-label="Tìm thiên thể không gian sâu"
-                        title="Tìm thiên thể không gian sâu" :aria-expanded="deepMenu" @click="toggleDeepMenu">
-                        <Search :size="18" />
-                    </button>
-                    <section v-if="deepMenu" id="deep-panel" aria-label="Thiên thể không gian sâu">
-                        <div class="galaxy-heading">
-                            <strong>Thiên thể không gian sâu</strong>
-                            <button aria-label="Đóng tìm kiếm" @click="toggleDeepMenu"><X :size="16" /></button>
-                        </div>
-                        <input ref="deepInput" type="text" v-model="deepQuery" placeholder="M31, Tiên Nữ, Andromeda…"
-                            aria-label="Tìm theo tên hoặc mã" @keydown.enter.prevent="deepResults.length && findDeep(deepResults[0].obj.code)">
-                        <p v-if="localSky && horizon && horizon.sun.altitude >= -4">Trời còn sáng. Chọn giờ ban đêm để quan sát rõ hơn.</p>
-                        <div class="deep-list">
-                            <button v-for="{ obj, altitude } in deepResults" :key="obj.code" :data-code="obj.code"
-                                :disabled="altitude !== null && altitude < 0" @click="findDeep(obj.code)">
-                                <b>{{ obj.code }}</b>
-                                <span>{{ obj.name }}
-                                    <small>{{ sizeText(obj) }} · {{ obj.mag.toLocaleString('vi-VN') }} mag
-                                        <template v-if="altitude !== null"> · {{ altitude < 0 ? 'Dưới chân trời' : 'Cao ' + angleText(altitude) }}</template>
-                                    </small>
-                                </span>
-                                <Crosshair v-if="altitude === null || altitude >= 0" :size="15" />
-                            </button>
-                        </div>
-                        <p v-if="!deepResults.length">Không tìm thấy thiên thể phù hợp.</p>
-                        <p v-else>Chọn một thiên thể để phóng gần. Ảnh khảo sát DSS2 được tăng sáng khi phóng.</p>
-                    </section>
-                    <section v-if="galaxyMenu" id="galaxy-panel" aria-label="Hiển thị Dải Ngân Hà">
-                        <div class="galaxy-heading">
-                            <strong>Dải Ngân Hà</strong>
-                            <button aria-label="Đóng tùy chọn Ngân Hà" @click="galaxyMenu = false">
-                                <X :size="16" />
-                            </button>
-                        </div>
-                        <p v-if="galaxyWidth < 0">Không tải được bản đồ Gaia. Các sao riêng lẻ vẫn hiển thị.</p>
-                        <template v-else>
-                            <label class="galaxy-line">
-                                <input type="checkbox" v-model="display.galaxy.enabled" aria-label="Hiện Dải Ngân Hà">
-                                Hiển thị
-                                <small>Gaia EDR3 · {{ galaxyWidth ? (galaxyWidth / 1000) + 'K' : 'Đang tải…' }}</small>
-                            </label>
-                            <div class="galaxy-modes">
-                                <button :aria-pressed="!display.galaxy.longExposure" :disabled="!display.galaxy.enabled"
-                                    @click="display.galaxy.longExposure = false">Mắt thường</button>
-                                <button :aria-pressed="display.galaxy.longExposure" :disabled="!display.galaxy.enabled"
-                                    @click="display.galaxy.longExposure = true">Phơi sáng dài</button>
+                <button v-if="focusMode" class="leave-focus" @click="focusOnly(false)"><X :size="16" />Thoát tập trung · Esc</button>
+                <Teleport defer to="#finder-slot" :disabled="expanded">
+                    <div v-if="snapshot && !graphicsError" class="galaxy-control">
+                        <button class="galaxy-trigger" aria-label="Dải Ngân Hà" title="Dải Ngân Hà"
+                            :aria-expanded="galaxyMenu" :aria-controls="galaxyMenu ? 'galaxy-panel' : undefined"
+                            @click="galaxyMenu = !galaxyMenu; planetMenu = false; deepMenu = false; belowHorizon = false">
+                            <Stars :size="19" /><span>Ngân Hà</span>
+                        </button>
+                        <button class="galaxy-trigger deep-trigger" aria-label="Tìm thiên thể" aria-keyshortcuts="Control+k"
+                            title="Tìm thiên thể (Ctrl + K)" :aria-expanded="deepMenu" @click="toggleDeepMenu">
+                            <Search :size="17" />
+                            <template v-if="!expanded"><span>Tìm hành tinh, sao, chòm sao…</span><kbd>Ctrl K</kbd></template>
+                        </button>
+                        <section v-if="deepMenu" id="deep-panel" aria-label="Tìm thiên thể">
+                            <div class="galaxy-heading">
+                                <strong>Tìm thiên thể</strong>
+                                <button aria-label="Đóng tìm kiếm" @click="toggleDeepMenu"><X :size="16" /></button>
                             </div>
-                            <label>Cường độ <b>{{ display.galaxy.intensity }}%</b>
-                                <input type="range" min="10" max="200" step="5" aria-label="Cường độ Ngân Hà"
-                                    :disabled="!display.galaxy.enabled" v-model.number="display.galaxy.intensity">
-                            </label>
-                            <p v-if="centreAltitude !== null">
-                                Tâm Ngân Hà {{ centreAltitude < 0 ? 'dưới' : 'trên' }} chân trời
-                                {{ Math.abs(centreAltitude).toFixed(1) }}°.
-                                <template v-if="horizon && horizon.sun.altitude >= -4"> Trời còn quá sáng.</template>
-                            </p>
-                            <p v-else-if="belowHorizon">Tâm Ngân Hà đang dưới chân trời.</p>
-                            <button class="galaxy-find" :disabled="centreAltitude !== null && centreAltitude < 0"
-                                @click="findGalaxy">
-                                <Crosshair :size="15" />Tìm tâm Ngân Hà
-                            </button>
-                        </template>
-                    </section>
-                </div>
+                            <input ref="deepInput" type="search" v-model="deepQuery" placeholder="Orion, M31, Sao Thổ…"
+                                aria-label="Tìm theo tên hoặc mã" @keydown.enter.prevent="goToResult(resultIndex)"
+                                @keydown.down.prevent="stepResult(1)" @keydown.up.prevent="stepResult(-1)">
+                            <p v-if="localSky && horizon && horizon.sun.altitude >= -4">Trời còn sáng. Chọn giờ ban đêm để quan sát rõ hơn.</p>
+                            <div v-if="results.length" class="deep-list">
+                                <button v-for="({ item, note, disabled }, i) in results" :id="'match-' + i"
+                                    :key="item.key" :data-code="item.key" :class="{ current: i === resultIndex }"
+                                    :disabled="disabled" @click="goToResult(i)">
+                                    <span>{{ item.name }}<small>{{ item.detail }}{{ note ? ' · ' + note : '' }}</small></span>
+                                    <Crosshair v-if="!disabled" :size="15" />
+                                </button>
+                            </div>
+                            <p v-else>Không tìm thấy thiên thể phù hợp.</p>
+                        </section>
+                        <section v-if="galaxyMenu" id="galaxy-panel" aria-label="Hiển thị Dải Ngân Hà">
+                            <div class="galaxy-heading">
+                                <strong>Dải Ngân Hà</strong>
+                                <button aria-label="Đóng tùy chọn Ngân Hà" @click="galaxyMenu = false">
+                                    <X :size="16" />
+                                </button>
+                            </div>
+                            <p v-if="galaxyWidth < 0">Không tải được bản đồ Gaia. Các sao riêng lẻ vẫn hiển thị.</p>
+                            <template v-else>
+                                <label class="galaxy-line">
+                                    <input type="checkbox" v-model="display.galaxy.enabled" aria-label="Hiện Dải Ngân Hà">
+                                    Hiển thị
+                                    <small>Gaia EDR3 · {{ galaxyWidth ? (galaxyWidth / 1000) + 'K' : 'Đang tải…' }}</small>
+                                </label>
+                                <div class="galaxy-modes">
+                                    <button :aria-pressed="!display.galaxy.longExposure" :disabled="!display.galaxy.enabled"
+                                        @click="display.galaxy.longExposure = false">Mắt thường</button>
+                                    <button :aria-pressed="display.galaxy.longExposure" :disabled="!display.galaxy.enabled"
+                                        @click="display.galaxy.longExposure = true">Phơi sáng dài</button>
+                                </div>
+                                <label>Cường độ <b>{{ display.galaxy.intensity }}%</b>
+                                    <input type="range" min="10" max="200" step="5" aria-label="Cường độ Ngân Hà"
+                                        :disabled="!display.galaxy.enabled" v-model.number="display.galaxy.intensity">
+                                </label>
+                                <p v-if="centreAltitude !== null">
+                                    Tâm Ngân Hà {{ centreAltitude < 0 ? 'dưới' : 'trên' }} chân trời
+                                    {{ Math.abs(centreAltitude).toFixed(1) }}°.
+                                    <template v-if="horizon && horizon.sun.altitude >= -4"> Trời còn quá sáng.</template>
+                                </p>
+                                <p v-else-if="belowHorizon">Tâm Ngân Hà đang dưới chân trời.</p>
+                                <button class="galaxy-find" :disabled="centreAltitude !== null && centreAltitude < 0"
+                                    @click="findGalaxy">
+                                    <Crosshair :size="15" />Tìm tâm Ngân Hà
+                                </button>
+                            </template>
+                        </section>
+                    </div>
+                </Teleport>
                 <div v-if="expanded && snapshot && !graphicsError" class="fullscreen-tools">
                     <button title="Tùy chỉnh hiển thị" aria-label="Tùy chỉnh hiển thị"
                         :aria-expanded="toolPanel === 'display'" aria-controls="display-panel" @click="toggleTool('display')">
@@ -699,6 +813,7 @@ onUnmounted(() => {
                         <label>Tên sao sáng<input type="checkbox" v-model="display.starNames"></label>
                         <label>Tên chòm sao<input type="checkbox" v-model="display.constellationNames"></label>
                         <label>Thiên thể không gian sâu<input type="checkbox" v-model="display.deepSky"></label>
+                        <label>Tên vật thể sâu<input type="checkbox" :disabled="!display.deepSky" v-model="display.deepNames"></label>
                         <label>Bóng đổ<input type="checkbox" v-model="solar.shadows"></label>
                     </section>
                     <section v-else-if="toolPanel === 'info' && deepInfo" id="body-panel" aria-label="Thông tin thiên thể">
@@ -713,6 +828,13 @@ onUnmounted(() => {
                             <div><dt>Độ sáng biểu kiến</dt><dd>{{ deepInfo.mag.toLocaleString('vi-VN') }} mag</dd></div>
                         </dl>
                         <p>Cấp sao V tính cho toàn bộ thiên thể. Ảnh DSS2 được tăng sáng khi phóng gần.</p>
+                    </section>
+                    <section v-else-if="toolPanel === 'info' && skyInfo" id="body-panel" aria-label="Thông tin thiên thể">
+                        <div class="galaxy-heading">
+                            <strong>{{ skyInfo.name }}</strong>
+                            <button aria-label="Đóng thông tin" @click="toolPanel = null"><X :size="16" /></button>
+                        </div>
+                        <p>{{ skyInfo.detail }}</p>
                     </section>
                     <section v-else-if="bodyInfo" id="body-panel" aria-label="Thông tin thiên thể">
                         <div class="galaxy-heading">
@@ -760,13 +882,13 @@ onUnmounted(() => {
                 </div>
                 <div v-if="solar.lookAround && snapshot && !graphicsError" class="space-hint">
                     <span>Nhìn quanh · {{ trio ? 'Ba thiên thể' : solar.target ? specs[solar.target].name : 'Tổng quan' }}</span>
-                    <span>Kéo để đổi hướng · Cuộn theo con trỏ · Nhấp đúp vào thiên thể để bám theo</span>
+                    <span v-if="expanded">Kéo để đổi hướng · Cuộn theo con trỏ · Nhấp đúp vào thiên thể để bám theo</span>
                 </div>
                 <div v-else-if="!earthDetail && snapshot && !graphicsError" class="space-hint solar-hint">
                     <span>{{ solar.target ? specs[solar.target].name : 'Hệ Mặt Trời' }} ·
                         {{ surface ? 'Góc nhìn từ bề mặt · ' + solar.latitude + '° vĩ độ · ' + solar.longitude + '° kinh độ' :
                             display.physical ? 'Tỷ lệ thật' : 'Khoảng cách nén · Kích thước phóng đại' }}</span>
-                    <span>Kéo để xoay · Cuộn theo con trỏ · Nhấp đúp vào thiên thể để đặt tâm{{ expanded ? ' · Esc để thoát' : '' }}</span>
+                    <span v-if="expanded">Kéo để xoay · Cuộn theo con trỏ · Nhấp đúp vào thiên thể để đặt tâm{{ expanded ? ' · Esc để thoát' : '' }}</span>
                 </div>
                 <div v-else-if="localSky && snapshot && !graphicsError" class="local-site">
                     <Compass :size="15" />{{ sites[siteIndex].name }}
@@ -781,57 +903,79 @@ onUnmounted(() => {
                     </div>
                     <span v-if="light && light.shadow.kind !== 'none'">{{ eclipseNames[light.shadow.kind] }}</span>
                     <span>{{ display.physical ? 'Tỷ lệ thật · Chọn thiên thể để nhìn gần' : 'Khoảng cách nén · Kích thước phóng đại' }}</span>
-                    <span>Kéo để xoay · Cuộn theo con trỏ · Nhấp đúp vào thiên thể để đặt tâm</span>
-                    <span>Shift + mũi tên hoặc kéo chuột phải để di chuyển{{ expanded ? ' · Esc để thoát' : '' }}</span>
+                    <span v-if="expanded">Kéo để xoay · Cuộn theo con trỏ · Nhấp đúp vào thiên thể để đặt tâm</span>
+                    <span v-if="expanded">Shift + mũi tên hoặc kéo chuột phải để di chuyển{{ expanded ? ' · Esc để thoát' : '' }}</span>
                 </div>
             </div>
-            <div v-if="!expanded" class="sky-info card" :class="{ 'solar-info': !earthDetail }">
-                <template v-if="!earthDetail">
-                    <button v-if="family !== 3" class="system-switch" @click="selectBody(3)">
-                        <Orbit :size="17" />Về Trái Đất
-                    </button>
-                    <h2>
-                        <Orbit />{{ solar.target ? specs[solar.target].name : 'Hệ Mặt Trời' }}
-                    </h2>
-                    <template v-if="!solar.target">
-                        <p>Chọn một thiên thể để xem cận cảnh. Khoảng cách và vận tốc bên dưới tính so với Mặt Trời.</p>
-                        <div class="system-list">
-                            <div><span>Thiên thể</span><span>AU</span><span>km/s</span></div>
-                            <button v-for="b in overview" :key="b.id" :data-testid="'system-' + b.id"
-                                @click="selectBody(b.id)">
-                                <strong>{{ specs[b.id].name }}</strong>
-                                <span>{{ (size(b.position) / AU).toFixed(3) }}</span><span>{{ size(b.velocity).toFixed(2) }}</span>
-                            </button>
-                        </div>
-                    </template>
-                    <template v-else>
-                        <p>{{ solar.target === 10 ? 'Ngôi sao trung tâm' : solar.target === 9 ? 'Hành tinh lùn' :
-                            solar.target > 100 ? 'Vệ tinh của ' + specs[family].name : 'Hành tinh' }}</p>
-                        <dl>
-                            <div>
-                                <dt>Bán kính mô hình</dt>
-                                <dd>{{ specs[solar.target].radius.toLocaleString('vi-VN') }} km</dd>
-                            </div>
-                            <template v-if="selected">
-                                <div>
-                                    <dt>Đến {{ specs[selected.parent].name }}</dt>
-                                    <dd>{{ normKm(selected.position) }}</dd>
-                                </div>
-                                <div>
-                                    <dt>Vận tốc tương đối</dt>
-                                    <dd>{{ size(selected.velocity).toFixed(3) }} km/s</dd>
-                                </div>
-                                <div v-if="selected.parent === 10">
-                                    <dt>Năng lượng Mặt Trời</dt>
-                                    <dd>{{ (1361 * (AU / size(selected.position)) ** 2).toLocaleString('vi-VN', { maximumSignificantDigits: 4 }) }}
-                                        W/m²</dd>
-                                </div>
-                            </template>
-                            <div v-if="snapshot">
-                                <dt>Ngày Julius (TDB)</dt>
-                                <dd>{{ snapshot.jd_tdb.toFixed(6) }}</dd>
-                            </div>
+            <aside v-if="!expanded && !collapsed && !focusMode" class="sky-info card" aria-label="Bảng điều khiển">
+                <nav class="inspector-tabs" aria-label="Bảng bên phải">
+                    <button :aria-pressed="panel === 'info'" @click="panel = 'info'"><Info :size="15" />Thông tin</button>
+                    <button :aria-pressed="panel === 'display'" @click="panel = 'display'"><SlidersHorizontal :size="15" />Hiển thị</button>
+                    <button :aria-pressed="panel === 'camera'" @click="panel = 'camera'"><Camera :size="15" />Camera</button>
+                </nav>
+                <section v-if="panel === 'info'" class="inspector" aria-label="Thông tin thiên thể">
+                    <template v-if="deepInfo">
+                        <h2>{{ deepInfo.code }} · {{ deepInfo.name }}</h2>
+                        <dl class="body-motion">
+                            <div><dt>Xích kinh (ICRS)</dt><dd>{{ angleText(deepInfo.ra) }}</dd></div>
+                            <div><dt>Xích vĩ (ICRS)</dt><dd>{{ angleText(deepInfo.dec) }}</dd></div>
+                            <div><dt>Kích thước góc</dt><dd>{{ sizeText(deepInfo) }}</dd></div>
+                            <div><dt>Độ sáng biểu kiến</dt><dd>{{ deepInfo.mag.toLocaleString('vi-VN') }} mag</dd></div>
                         </dl>
+                        <p>Cấp sao V tính cho toàn bộ thiên thể. Ảnh DSS2 được tăng sáng khi phóng gần.</p>
+                    </template>
+                    <template v-else-if="skyInfo">
+                        <h2>{{ skyInfo.name }}</h2>
+                        <p>{{ skyInfo.detail }}</p>
+                    </template>
+                    <template v-else-if="!solar.target && !tracked">
+                        <h2>Hệ Mặt Trời</h2>
+                            <p>Chọn một thiên thể để xem cận cảnh. Khoảng cách và vận tốc bên dưới tính so với Mặt Trời.</p>
+                            <div class="system-list">
+                                <div><span>Thiên thể</span><span>AU</span><span>km/s</span></div>
+                                <button v-for="b in overview" :key="b.id" :data-testid="'system-' + b.id"
+                                    @click="selectBody(b.id)">
+                                    <strong>{{ specs[b.id].name }}</strong>
+                                    <span>{{ (size(b.position) / AU).toFixed(3) }}</span><span>{{ size(b.velocity).toFixed(2) }}</span>
+                                </button>
+                            </div>
+                    </template>
+                    <template v-else-if="bodyInfo && (!localSky || tracked)">
+                        <div class="body-title">
+                            <i aria-hidden="true" :style="{
+                                backgroundColor: '#' + specs[bodyInfo.id].color.toString(16).padStart(6,'0'),
+                                backgroundImage: specs[bodyInfo.id].map ? 'url(' + specs[bodyInfo.id].map + ')' : undefined
+                            }"></i>
+                            <div>
+                                <h2>{{ bodyInfo.name }}</h2>
+                                <p>{{ catalog.find(item => item.key === String(bodyInfo?.id))?.detail }}</p>
+                            </div>
+                        </div>
+                        <BodyPhysics :body-id="bodyInfo.id" part="basic" />
+                        <h3>Chuyển động so với {{ bodyInfo.reference }}</h3>
+                        <dl class="body-motion">
+                            <div><dt>Khoảng cách</dt><dd>{{ bodyInfo.distance }}</dd></div>
+                            <div><dt>Vận tốc</dt><dd>{{ bodyInfo.speed }}</dd></div>
+                        </dl>
+                        <h3>Quan sát từ {{ bodyInfo.observer }}</h3>
+                        <dl>
+                            <div><dt>Độ sáng biểu kiến</dt><dd>{{ bodyInfo.brightness }}</dd></div>
+                        </dl>
+                        <p v-if="bodyInfo.status">{{ bodyInfo.status }} tại điểm quan sát.</p>
+                        <details class="orbit-data">
+                            <summary>Thông số kỹ thuật</summary>
+                            <BodyPhysics :body-id="bodyInfo.id" part="more" />
+                            <dl>
+                                <div><dt>Bán kính mô hình</dt><dd>{{ specs[bodyInfo.id].radius.toLocaleString('vi-VN') }} km</dd></div>
+                                <div v-if="snapshot && (bodyInfo.id <= 9 || bodyInfo.id === 301)">
+                                    <dt>Bức xạ Mặt Trời</dt>
+                                    <dd>{{ solarFlux }} W/m²</dd>
+                                </div>
+                            </dl>
+                            <p>Cấp sao V càng nhỏ, thiên thể càng sáng.</p>
+                        </details>
+                    </template>
+                    <template v-if="!localSky && !trio && solar.target && !solar.lookAround">
                         <div v-if="surface" class="solar-site">
                             <p>{{ family >= 5 && family <= 8 && solar.target < 100 ? 'Điểm nhìn giả định trên đỉnh mây.' : 'Chân trời lý tưởng, bỏ qua khí quyển.' }}
                             </p>
@@ -840,7 +984,7 @@ onUnmounted(() => {
                             <label>Kinh độ đông {{ solar.longitude }}°<input type="range" min="-180" max="180"
                                     v-model.number="solar.longitude"></label>
                         </div>
-                        <template v-if="moons.length">
+                        <template v-if="moons.length && family !== 3">
                             <h2>Hệ {{ specs[family].name }}</h2>
                             <div class="sat-select">
                                 <button v-for="id in [family, ...moons]" :key="id" :aria-pressed="solar.target === id"
@@ -848,65 +992,63 @@ onUnmounted(() => {
                             </div>
                             <p v-if="family !== 3">Vị trí vệ tinh nội suy từ JPL Horizons · Bề mặt minh họa.</p>
                         </template>
-                    </template>
-                </template>
-                <template v-else>
-                    <div v-if="!localSky && !trio && !graphicsError" class="sat-select earth-views">
-                        <button :aria-pressed="solar.target === 3 && solar.mode === 'close'" @click="selectBody(3)">Trái
-                            Đất</button>
-                        <button :aria-pressed="solar.target === 301" @click="selectBody(301)">Mặt Trăng</button>
-                    </div>
-                    <h2>
-                        <Orbit />Pha Mặt Trăng
-                    </h2>
-                    <div class="phase">
-                        <svg viewBox="0 0 100 100" width="74" height="74" aria-hidden="true">
-                            <circle cx="50" cy="50" r="48" fill="#25334a" />
-                            <g v-if="snapshot"
-                                :transform="snapshot.elongation > 180 ? 'translate(100 0) scale(-1 1)' : ''">
-                                <path d="M50 2 A48 48 0 0 1 50 98Z" fill="#ffdf98" />
-                                <ellipse cx="50" cy="50" :rx="48 * Math.abs(lit)" ry="48"
-                                    :fill="lit > 0 ? '#ffdf98' : '#25334a'" />
-                            </g>
-                        </svg>
-                        <div><strong>{{ snapshot ? phase : '—' }}</strong>
-                            <span>{{ snapshot ? (100 * snapshot.illuminated).toFixed(1) + '% theo pha · ' + snapshot.lighting.phase_deg.toFixed(1) + '°' : 'Chưa có dữ liệu' }}</span>
-                        </div>
-                    </div>
-                    <section class="photometry" aria-label="Độ rọi ánh trăng">
-                        <div class="reading">
-                            <select v-model="siteIndex" aria-label="Điểm quan sát" @change="choose()">
-                                <option v-for="(site, i) in sites" :key="site.name" :value="i">{{ site.name }}</option>
-                            </select>
-                            <strong data-testid="local-lux">{{ light ? lux(light.horizontal_lux) : '—' }}</strong>
-                        </div>
-                        <div v-if="sites[siteIndex] === customSite" class="solar-site">
-                            <label>Vĩ độ {{ customSite.latitude }}°<input type="range" min="-90" max="90" step="0.01"
-                                    v-model.number="customSite.latitude" @change="choose()"></label>
-                            <label>Kinh độ {{ customSite.longitude }}°<input type="range" min="-180" max="180"
-                                    step="0.01" v-model.number="customSite.longitude" @change="choose()"></label>
-                        </div>
-                        <button v-if="localSky" class="switch-sky" @click="switchView(returnView)">
-                            <Orbit :size="16" />Trở về không gian
+                        <button v-if="family !== 3" class="panel-action" @click="selectBody(3)">
+                            <Orbit :size="16" />Về Trái Đất
                         </button>
-                        <template v-if="light">
-                            <div v-if="!localSky" class="reading"><span>Độ cao Mặt
-                                    Trăng</span><b>{{ light.altitude_deg.toFixed(1) }}°</b></div>
-                            <div v-if="!localSky" class="reading"
-                                :title="coordinate(light.sublunar_lat, 'lat') + ' · ' + coordinate(light.sublunar_lon, 'lon')">
-                                <span>Tại điểm dưới trăng</span><b
-                                    data-testid="zenith-lux">{{ lux(light.zenith_lux) }}</b>
+                    </template>
+                    <details v-if="earthDetail" :key="solar.view" :open="trio || localSky" class="orbit-data">
+                        <summary>{{ localSky ? 'Điểm quan sát và ánh trăng' : 'Pha Mặt Trăng và độ rọi' }}</summary>
+                        <div class="lunar-content">
+                            <div class="phase">
+                                <svg viewBox="0 0 100 100" width="74" height="74" aria-hidden="true">
+                                    <circle cx="50" cy="50" r="48" fill="#25334a" />
+                                    <g v-if="snapshot"
+                                        :transform="snapshot.elongation > 180 ? 'translate(100 0) scale(-1 1)' : ''">
+                                        <path d="M50 2 A48 48 0 0 1 50 98Z" fill="#ffdf98" />
+                                        <ellipse cx="50" cy="50" :rx="48 * Math.abs(lit)" ry="48"
+                                            :fill="lit > 0 ? '#ffdf98' : '#25334a'" />
+                                    </g>
+                                </svg>
+                                <div><strong>{{ snapshot ? phase : '—' }}</strong>
+                                    <span>{{ snapshot ? (100 * snapshot.illuminated).toFixed(1) + '% theo pha · ' + snapshot.lighting.phase_deg.toFixed(1) + '°' : 'Chưa có dữ liệu' }}</span>
+                                </div>
                             </div>
-                            <p v-if="light.shadow.kind !== 'none'" class="eclipse">
-                                {{ eclipseNames[light.shadow.kind] }} · Còn
-                                {{ (light.shadow.transmission * 100).toFixed(2) }}% ánh trăng
-                            </p>
-                            <p v-else-if="light.altitude_deg <= 0">Mặt Trăng dưới chân trời tại
-                                {{ sites[siteIndex].name }}.
-                            </p>
-                            <p v-else>Độ rọi trên mặt ngang, bỏ qua khí quyển và mây.</p>
-                        </template>
-                    </section>
+                            <section class="photometry" aria-label="Độ rọi ánh trăng">
+                                <div class="reading">
+                                    <select v-model="siteIndex" aria-label="Điểm quan sát" @change="choose()">
+                                        <option v-for="(site, i) in sites" :key="site.name" :value="i">{{ site.name }}</option>
+                                    </select>
+                                    <strong data-testid="local-lux">{{ light ? lux(light.horizontal_lux) : '—' }}</strong>
+                                </div>
+                                <div v-if="sites[siteIndex] === customSite" class="solar-site">
+                                    <label>Vĩ độ {{ customSite.latitude }}°<input type="range" min="-90" max="90" step="0.01"
+                                            v-model.number="customSite.latitude" @change="choose()"></label>
+                                    <label>Kinh độ {{ customSite.longitude }}°<input type="range" min="-180" max="180"
+                                            step="0.01" v-model.number="customSite.longitude" @change="choose()"></label>
+                                </div>
+                                <button v-if="localSky" class="switch-sky" @click="switchView(returnView)">
+                                    <Orbit :size="16" />Trở về không gian
+                                </button>
+                                <template v-if="light">
+                                    <div v-if="!localSky" class="reading"><span>Độ cao Mặt
+                                            Trăng</span><b>{{ light.altitude_deg.toFixed(1) }}°</b></div>
+                                    <div v-if="!localSky" class="reading"
+                                        :title="coordinate(light.sublunar_lat, 'lat') + ' · ' + coordinate(light.sublunar_lon, 'lon')">
+                                        <span>Tại điểm dưới trăng</span><b
+                                            data-testid="zenith-lux">{{ lux(light.zenith_lux) }}</b>
+                                    </div>
+                                    <p v-if="light.shadow.kind !== 'none'" class="eclipse">
+                                        {{ eclipseNames[light.shadow.kind] }} · Còn
+                                        {{ (light.shadow.transmission * 100).toFixed(2) }}% ánh trăng
+                                    </p>
+                                    <p v-else-if="light.altitude_deg <= 0">Mặt Trăng dưới chân trời tại
+                                        {{ sites[siteIndex].name }}.
+                                    </p>
+                                    <p v-else>Độ rọi trên mặt ngang, bỏ qua khí quyển và mây.</p>
+                                </template>
+                            </section>
+                        </div>
+                    </details>
                     <template v-if="localSky">
                         <h2>
                             <Compass />Vị trí trên bầu trời
@@ -922,17 +1064,47 @@ onUnmounted(() => {
                             <p>0° là hướng Bắc, 90° là hướng Đông. Độ cao âm nghĩa là tâm thiên thể ở dưới chân trời.
                             </p>
                         </div>
-                        <div class="sky-options local-options">
-                            <label><input type="checkbox" v-model="display.starNames">Tên sao sáng</label>
-                            <label><input type="checkbox" v-model="display.constellationNames">Tên chòm sao</label>
-                            <label><input type="checkbox" v-model="display.planetNames">Tên hành tinh</label>
-                            <label class="deep-option"><input type="checkbox" v-model="display.deepSky">Thiên thể không gian sâu</label>
-                            <CameraOptions v-if="!graphicsError" :display="display" :orbiting="false" />
-                            <p>Kéo hoặc dùng phím mũi tên để đổi hướng. Cuộn để thu phóng theo con trỏ.
-                                Nhấp đúp vào Mặt Trời, Mặt Trăng hoặc một hành tinh để bám theo.</p>
+                    </template>
+                    <details v-else-if="earthDetail" :key="'dist-' + solar.view" :open="trio" class="orbit-data">
+                        <summary>Khoảng cách giữa ba thiên thể</summary>
+                            <dl>
+                                <div v-for="[label, value] in distances" :key="label">
+                                    <dt>{{ label }}</dt>
+                                    <dd>{{ km.format(value) }} km</dd>
+                                </div>
+                        </dl>
+                    </details>
+                    <details v-if="snapshot" class="orbit-data">
+                        <summary>Thời gian thiên văn</summary>
+                        <dl><div><dt>Ngày Julius (TDB)</dt><dd>{{ snapshot.jd_tdb.toFixed(6) }}</dd></div></dl>
+                    </details>
+                </section>
+                <section v-else-if="panel === 'display'" class="inspector" aria-label="Tùy chỉnh hiển thị">
+                    <template v-if="orbiting">
+                        <h3>Quỹ đạo và tỷ lệ</h3>
+                        <div class="sky-options">
+                            <label v-for="(label, key) in orbitOptions" :key="key">
+                                <input type="checkbox" v-model="display[key]">{{ label }}
+                            </label>
                         </div>
                     </template>
-                    <template v-else>
+                    <h3>Chú thích</h3>
+                    <div class="sky-options">
+                        <label v-if="localSky"><input type="checkbox" v-model="display.planetNames">Tên hành tinh</label>
+                        <label v-else><input type="checkbox" v-model="solar.labels">Tên thiên thể</label>
+                        <label><input type="checkbox" v-model="display.starNames">Tên sao sáng</label>
+                        <label><input type="checkbox" v-model="display.constellationNames">Tên chòm sao</label>
+                        <label><input type="checkbox" v-model="display.deepNames" :disabled="!display.deepSky">Tên vật thể sâu</label>
+                    </div>
+                    <h3>Bầu trời</h3>
+                    <div class="sky-options">
+                        <label class="deep-option"><input type="checkbox" v-model="display.deepSky">Thiên thể không gian sâu</label>
+                        <label><input type="checkbox" v-model="display.galaxy.enabled">Dải Ngân Hà</label>
+                        <button class="galaxy-adjust" @click="galaxyMenu = true; belowHorizon = false">Độ sáng <ChevronRight :size="14" /></button>
+                        <label v-if="!localSky"><input type="checkbox" v-model="solar.shadows">Bóng đổ</label>
+                    </div>
+                    <template v-if="earthDetail && !localSky">
+                        <h3>Ánh sáng Trái Đất</h3>
                         <div class="sky-options earth-light">
                             <label title="Bật hoặc tắt ánh trăng trên mô hình">
                                 <input type="checkbox" v-model="display.moonlight"
@@ -950,50 +1122,19 @@ onUnmounted(() => {
                                 </select>
                             </label>
                         </div>
-                        <h2>
-                            <Ruler />Khoảng cách
-                        </h2>
-                        <dl>
-                            <div v-for="[label, value] in distances" :key="label">
-                                <dt>{{ label }}</dt>
-                                <dd>{{ km.format(value) }} km</dd>
-                            </div>
-                            <div v-if="snapshot">
-                                <dt>Ngày Julius (TDB)</dt>
-                                <dd>{{ snapshot.jd_tdb.toFixed(6) }}</dd>
-                            </div>
-                            <p v-else>Chưa có dữ liệu</p>
-                        </dl>
                     </template>
-                </template>
-                <details v-if="solar.target && !localSky" class="orbit-data">
-                    <summary>Thông số {{ specs[solar.target].name }}</summary>
-                    <BodyPhysics :body-id="solar.target" />
-                    <template v-if="earthDetail && selected && snapshot">
-                        <p>Vận tốc so với {{ specs[selected.parent].name }} {{ size(selected.velocity).toFixed(3) }} km/s</p>
-                        <p>Bức xạ Mặt Trời
-                            {{ (1361 * (AU / (solar.target === 3 ? snapshot.sun_earth : snapshot.sun_moon)) ** 2).toFixed(1) }}
-                            W/m²</p>
-                    </template>
-                </details>
-                <div v-if="!localSky" class="sky-options orbital-options">
-                    <CameraOptions v-if="snapshot && !graphicsError" :display="display" :orbiting="orbiting" />
-                    <template v-if="orbiting">
-                        <FovControl v-if="snapshot && !graphicsError" v-model="fov" />
-                        <label v-for="(label, key) in orbitOptions" :key="key">
-                            <input type="checkbox" v-model="display[key]" :disabled="!!graphicsError">{{ label }}
-                        </label>
-                    </template>
-                    <label><input type="checkbox" :disabled="!!graphicsError" v-model="solar.labels">Tên thiên
-                        thể</label>
-                    <label><input type="checkbox" :disabled="!!graphicsError" v-model="solar.shadows">Bóng đổ</label>
-                    <label><input type="checkbox" :disabled="!!graphicsError" v-model="display.starNames">Tên sao
-                        sáng</label>
-                    <label><input type="checkbox" :disabled="!!graphicsError" v-model="display.constellationNames">Tên
-                        chòm sao</label>
-                    <label class="deep-option"><input type="checkbox" :disabled="!!graphicsError" v-model="display.deepSky">Thiên thể không gian sâu</label>
-                </div>
-            </div>
+                </section>
+                <section v-else class="inspector" aria-label="Điều khiển camera">
+                    <h3>Ống kính và chuyển động</h3>
+                    <CameraOptions :display="display" :orbiting="orbiting" />
+                    <FovControl v-if="orbiting" v-model="fov" />
+                    <p v-else>Cuộn chuột để thay đổi góc nhìn theo con trỏ.</p>
+                    <p v-if="orbiting && display.projection === 'orthographic'">Trực giao giữ nguyên kích thước biểu kiến khi các vật cùng kích thước ở xa hay gần.</p>
+                    <p v-else-if="(orbiting ? display.projection : display.skyProjection) === 'stereographic'">Lập thể giữ hình tròn của các thiên thể ở rìa ảnh.</p>
+                    <p v-else>Phối cảnh tạo cảm giác chiều sâu. Góc nhìn rộng có thể làm thiên thể ở rìa ảnh bị kéo dài.</p>
+                    <button class="panel-action" @click="resetCamera"><Crosshair :size="16" />Khôi phục góc nhìn</button>
+                </section>
+            </aside>
         </div>
         <Teleport defer to="#clock-panel" :disabled="!expanded">
             <div v-show="!expanded || timeMenu" id="time-controls" class="timebar card" role="group"
@@ -1024,15 +1165,37 @@ onUnmounted(() => {
                     </select></label>
             </div>
         </Teleport>
-        <p v-if="message" role="status">{{ message }}</p>
-        <div class="sky-footer">
-            <span v-if="range">{{ interval }} (UTC+7)</span>
-            <span>Sao HYG 4.1 · Astronexus · CC BY-SA 4.0</span>
-            <span>Ngân Hà · Gaia EDR3 · Kevinmloch · CC BY-SA 4.0</span>
-            <span>Ảnh DSS2 · STScI / Caltech / AAO · CDS</span>
-            <span>Diêm Vương · NASA/JHUAPL/SwRI</span>
-            <span>Bản đồ bề mặt © Solar System Scope · CC BY 4.0</span>
-        </div>
+        <p v-if="message && !expanded" class="sky-message" role="status">{{ message }}</p>
+        <dialog ref="guideDialog" class="sky-guide" aria-labelledby="guide-title" @click.self="guideDialog?.close()">
+            <div class="dialog-body">
+                <div class="galaxy-heading">
+                    <h2 id="guide-title">{{ guide === 'help' ? 'Trợ giúp quan sát' : 'Nguồn dữ liệu' }}</h2>
+                    <button aria-label="Đóng" @click="guideDialog?.close()"><X :size="18" /></button>
+                </div>
+                <template v-if="guide === 'help'">
+                    <dl>
+                        <div><dt>Tìm thiên thể</dt><dd>Ctrl + K</dd></div>
+                        <div><dt>Xoay hoặc đổi hướng</dt><dd>Kéo hoặc phím mũi tên</dd></div>
+                        <div><dt>Di chuyển trong không gian</dt><dd>Shift + mũi tên</dd></div>
+                        <div><dt>Thu phóng theo con trỏ</dt><dd>Cuộn chuột</dd></div>
+                        <div><dt>Đổi góc nhìn quỹ đạo</dt><dd>Ctrl + cuộn</dd></div>
+                        <div><dt>Đặt tâm hoặc bám theo</dt><dd>Nhấp đúp thiên thể</dd></div>
+                        <div><dt>Toàn màn hình</dt><dd>F11</dd></div>
+                        <div><dt>Thoát chế độ tập trung</dt><dd>Esc</dd></div>
+                    </dl>
+                    <p>Trong mục Hiển thị, bật Tỷ lệ thật để xem kích thước và khoảng cách cùng tỷ lệ. Chọn Camera để đổi phép chiếu và quán tính.</p>
+                </template>
+                <div v-else class="sky-footer">
+                    <strong>Dữ liệu ngoại tuyến · NASA / JPL DE440s</strong>
+                    <span v-if="range">{{ interval }} (UTC+7)</span>
+                    <span>Sao HYG 4.1 · Astronexus · CC BY-SA 4.0</span>
+                    <span>Ngân Hà · Gaia EDR3 · Kevinmloch · CC BY-SA 4.0</span>
+                    <span>Ảnh DSS2 · STScI / Caltech / AAO · CDS</span>
+                    <span>Diêm Vương · NASA/JHUAPL/SwRI</span>
+                    <span>Bản đồ bề mặt © Solar System Scope · CC BY 4.0</span>
+                </div>
+            </div>
+        </dialog>
     </div>
 </template>
 

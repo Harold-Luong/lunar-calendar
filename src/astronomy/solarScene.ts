@@ -265,7 +265,7 @@ export function createSolarScene(host: HTMLElement, renderer: T.WebGLRenderer, v
     function aim(value: string) {
         const dso = deep.find(value);
         const body = visual.get(Number(value));
-        const fixed = dso?.direction ?? (value === "galaxy" ? galaxy.centre : undefined);
+        const fixed = dso?.direction ?? (value === "galaxy" ? galaxy.centre : field.locate(value)?.direction);
         if (surface && (fixed || body)) {
             const ray = fixed ?? body!;
             if (ray.dot(surfaceNormal) < 0) return false;
@@ -280,8 +280,7 @@ export function createSolarScene(host: HTMLElement, renderer: T.WebGLRenderer, v
             return true;
         }
         if (!turn.enabled) return;
-        const region = field.regions.find(r => r.code === value);
-        const direction = fixed ?? region?.direction ?? (value && body
+        const direction = fixed ?? (value && body
             ? body.clone().sub(camera.position) : camera.getWorldDirection(new T.Vector3()));
         aimed = value;
         turn.enableDamping = false;
@@ -542,7 +541,8 @@ export function createSolarScene(host: HTMLElement, renderer: T.WebGLRenderer, v
         if (direction) tracked.copy(direction);
         const dso = deep.find(aimed);
         if (dso && (!display.deepSky || (!surface && !turn.enabled))) aimed = "";
-        const surfaceTarget = dso?.direction ?? (aimed ? visual.get(Number(aimed)) : undefined);
+        const surfaceTarget = dso?.direction ?? (aimed === "galaxy" ? galaxy.centre : field.locate(aimed)?.direction)
+            ?? (aimed ? visual.get(Number(aimed)) : undefined);
         if (surface && surfaceTarget && aimed) {
             if (surfaceTarget.dot(surfaceNormal) < 0) aimed = "";
             else {
@@ -658,7 +658,7 @@ export function createSolarScene(host: HTMLElement, renderer: T.WebGLRenderer, v
         else renderer.render(scene,active);
         if (turn.enabled) {
             const object = discs.find(o => o.id === Number(aimed));
-            const region = field.regions.find(r => r.code === aimed);
+            const region = field.locate(aimed);
             const direction = active.getWorldDirection(new T.Vector3());
             const hit = blocker(discs, direction, object?.distance, object?.id);
             const name = aimed === "galaxy" ? "Tâm Ngân Hà" : object ? specs[object.id].name : region?.name ?? deep.find(aimed)?.code;
@@ -729,11 +729,13 @@ export function createSolarScene(host: HTMLElement, renderer: T.WebGLRenderer, v
             const ray = d.ray.clone().addScaledVector(forward, focal/pixels - d.ray.dot(forward));
             return { ...d, ray, distance: ray.length() };
         }) : discs;
-        deepLayer.drawLabels(active, w, h, used, top, masks, stereo);
+        deepLayer.drawLabels(active, w, h, used, top, masks, stereo, state.deepNames);
         drawNames(active, w, h, masks, used, state.constellationNames, state.starNames, top, stereo);
     }
     return {
         moon: earthLight.moon, aim,
+        namedStars: field.names.map(({key, name, code, mag}) => ({key, name, code, mag})),
+        get skyKey() { return (turn.enabled || surface) && (aimed === "galaxy" || field.locate(aimed)) ? aimed : ""; },
         setOrbitFov(degrees: number) {
             camera.fov = degrees;
             camera.updateProjectionMatrix();
@@ -746,7 +748,8 @@ export function createSolarScene(host: HTMLElement, renderer: T.WebGLRenderer, v
         get trackedId() { return turn.enabled || surface ? Number(aimed) || 0 : anchor; },
         get deepTarget() { return deep.find(aimed)?.code; },
         deepAltitude(code: string) {
-            return surface ? T.MathUtils.radToDeg(Math.asin(T.MathUtils.clamp(deep.find(code)!.direction.dot(surfaceNormal), -1, 1))) : null;
+            const ray = code === "galaxy" ? galaxy.centre : deep.find(code)?.direction ?? field.locate(code)?.direction;
+            return surface && ray ? T.MathUtils.radToDeg(Math.asin(T.MathUtils.clamp(ray.dot(surfaceNormal), -1, 1))) : null;
         },
         update, render,
         reset() { if (turn.enabled) aim(""); else resetView(); },

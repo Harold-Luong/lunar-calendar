@@ -51,6 +51,7 @@ export interface Display {
     inertia: boolean;
     galaxy: GalaxySettings;
     deepSky: boolean;
+    deepNames: boolean;
     solar: SolarOptions;
     starNames: boolean;
     constellationNames: boolean;
@@ -77,6 +78,7 @@ export function createScene(
     reportGalaxy: (width:number) => void,
     focusDeep: (code: DeepCode) => void,
     reportZoom: (factor: number, body: string) => void,
+    reportTarget: (id: number, deep: DeepCode | undefined, skyKey: string) => void,
 ) {
     const renderer = new T.WebGLRenderer({
         antialias: true,
@@ -107,6 +109,8 @@ export function createScene(
         else system.render();
         const factor = sky.active ? sky.zoomFactor : system.zoomFactor;
         const body = sky.active ? "" : system.zoomBody;
+        const active = sky.active ? sky : system;
+        reportTarget(active.trackedId, active.deepTarget, active.skyKey);
         if (factor !== lastZoom || body !== lastBody) {
             reportZoom(factor, body);
             lastZoom = factor;
@@ -114,6 +118,7 @@ export function createScene(
         }
     });
     return {
+        namedStars: system.namedStars,
         get trackedId() { return sky.active ? sky.trackedId : system.trackedId; },
         get deepTarget() { return sky.active ? sky.deepTarget : system.deepTarget; },
         deepAltitude(code: string) { return sky.active ? sky.deepAltitude(code) : system.deepAltitude(code); },

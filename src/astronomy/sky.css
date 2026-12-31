@@ -1,12 +1,9 @@
-.sky { margin-block: 20px; display: grid; gap: 16px }
-.sky-heading, .sky-footer, .sky-heading span, .timebar, .phase, .transport, .sky-options label, dl div {
+.sky-heading, .timebar, .phase, .transport, .sky-options label, dl div {
   display: flex;
   align-items: center;
 }
-.sky-heading, .sky-footer, dl div { justify-content: space-between }
-.sky-heading span, .sky-footer, .sky-info p, .phase span { color: var(--secondary); font-size: 12px }
-.sky-heading i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-right: 8px }
-.sky-heading { gap: 14px }
+dl div { justify-content: space-between }
+.sky-footer, .sky-info p, .phase span { color: var(--secondary); font-size: 12px }
 .view-tabs {
   display: flex; gap: 4px; padding: 4px; width: max-content;
   border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
@@ -34,12 +31,6 @@
   .expanded .space :deep(.surface-compass) { top: 176px }
   #view-slot button { padding-inline: 7px }
 }
-.system-switch {
-  margin-right: auto; gap: 7px; font-size: 13px; font-weight: 600;
-  padding: 9px 14px; border-radius: 11px; background: var(--green); color: var(--on-green);
-}
-.system-switch:hover { background: var(--active-hover) }
-.system-switch:disabled { opacity: .6 }
 .solar-camera { gap: 10px }
 .solar-camera select {
   padding: 5px 7px; color: #f2f7ff; border: 1px solid #ffffff30; background: #172c44;
@@ -70,18 +61,15 @@
 .sat-select { display: flex; flex-wrap: wrap; gap: 6px }
 .sat-select button { border-radius: 8px; border: 1px solid var(--line); padding: 6px 8px; font-size: 12px }
 .sat-select [aria-pressed=true] { color: var(--green); background: var(--selected); border-color: var(--green) }
-.earth-views { display: grid; grid-template-columns: repeat(2,1fr); gap: 4px }
-.earth-views button { padding: 6px 2px; white-space: nowrap }
 .orbit-data { color: var(--secondary); font-size: 12px }
 .orbit-data summary { cursor: pointer; color: var(--green); font-weight: 600 }
 .orbit-data p { margin-top: 4px }
-.sky-body { display: grid; grid-template-columns: minmax(0,1fr) clamp(310px,28vw,370px); gap: 16px }
 .viewport {
   position: relative;
   container-type: inline-size;
   background: radial-gradient(ellipse at 70% 70%, #122c46, transparent 65%), radial-gradient(ellipse at 20% 15%, #17253e, #040913 75%);
   color: #eff8ff;
-  min-height: max(425px, calc(100vh - 290px));
+  min-height: 0;
 }
 .space, .sky-status { position: absolute; inset: 0; overflow: hidden }
 .space:focus-visible { outline: 2px solid #b4eddd; outline-offset: -4px }
@@ -178,7 +166,7 @@
 .galaxy-heading, .galaxy-line { display: flex; align-items: center; gap: 8px }
 .galaxy-heading { justify-content: space-between; font-size: 15px }
 .galaxy-heading button { width: 26px; height: 26px; border-radius: 7px }
-#deep-panel { width: min(340px, 100cqw - 30px); max-height: calc(100% - 49px); overflow: auto; gap: 10px; scrollbar-width: thin }
+#deep-panel { width: min(400px, 100cqw - 30px); max-height: calc(100% - 49px); overflow: auto; gap: 10px; scrollbar-width: thin }
 #deep-panel input {
   color: #eff8ff; background: #071321; padding: 9px 11px; border: 1px solid #ffffff33;
   border-radius: 9px; font-size: 13px; width: 100%;
@@ -186,11 +174,10 @@
 #deep-panel input::placeholder { color: #9fb4ce }
 #deep-panel p { color: #b8cce2; line-height: 1.6 }
 .deep-list button {
-  display: grid; width: 100%; text-align: left; gap: 10px; grid-template-columns: 38px 1fr 17px;
+  display: grid; width: 100%; text-align: left; gap: 10px; grid-template-columns: 1fr 17px;
   padding: 8px; font-size: 13px; border-radius: 9px;
 }
 .deep-list button:hover:enabled { background: #23445f }
-.deep-list b { color: #ffd299; font-size: 12px; text-align: center }
 .deep-list small { display: block; color: #b8cce2; font-size: 11px; font-variant-numeric: tabular-nums }
 .deep-list svg { color: #b4eddd }
 @container (max-width: 790px) {
@@ -330,17 +317,10 @@
 .space :deep(.body-name) { font-weight: 600 }
 .space :deep(.deep-name) { color: #ffd299; font-size: 12px; font-weight: 600 }
 .sky-options .deep-option { grid-column: 1 / -1 }
-.local-options label.deep-option::after { background: #ffd299 }
 .sights { font-size: 12px; display: grid; gap: 8px; align-content: start }
 .sights div { display: grid; grid-template-columns: 1.2fr 1fr 1fr; font-variant-numeric: tabular-nums }
 .sights div:first-child { color: var(--secondary) }
 .sights div > :not(:first-child) { text-align: right }
-.sky-info .local-options { grid-template-columns: 1fr 1fr }
-.local-options p { grid-column: 1 / -1 }
-.local-options label::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #b7cef2 }
-.local-options label + label::after { background: #83dfc7 }
-.local-options label:nth-child(3)::after { background: #ffcf84 }
-.sky-options.local-options label { white-space: nowrap; font-size: 12px; gap: 5px }
 .camera button[aria-pressed=true] { background: #b4eddd; color: #11362f; font-weight: 600 }
 .space-hint {
   display: grid;
@@ -354,7 +334,6 @@
   text-shadow: 0 1px 3px #000;
 }
 .space-hint span:first-child { color: #eef5ff; font-size: 12px; margin-bottom: 3px }
-.sky-info { padding: 17px var(--inset); display: flex; flex-direction: column; gap: 10px }
 .photometry {
   background: var(--subtle);
   border: 1px solid var(--line);
@@ -374,7 +353,8 @@
   color: var(--secondary);
   font-variant-numeric: tabular-nums;
 }
-.reading strong { font-size: 16px; color: var(--green) }
+.reading strong { font-size: 16px; color: var(--green); white-space: nowrap }
+.reading select { min-width: 0 }
 .reading b { color: var(--ink); font-weight: 500 }
 .sky-info select { padding: 4px 6px; background: var(--field); border: 1px solid var(--border); border-radius: 7px; color: var(--ink); font-size: 12px }
 .sky-info .photometry p { font-size: 11px }
@@ -389,7 +369,6 @@
 .phase { gap: 15px }
 .phase strong { font-size: 16px; display: block; margin-bottom: 4px }
 .sky-info p { line-height: 1.65 }
-.sky-info h2:nth-of-type(2), .sky-options { border-top: 1px solid var(--line); padding-top: 10px }
 dl, dd { margin: 0 }
 dl { display: grid; gap: 7px; font-size: 12px; min-height: 94px }
 dt { color: var(--secondary) }
@@ -418,28 +397,116 @@ dd { font-weight: 600; font-variant-numeric: tabular-nums }
 .transport { gap: 7px; margin-left: auto }
 .run { background: var(--green); color: var(--on-green); font-weight: 600; width: 114px; border-radius: 10px }
 .run:hover { background: var(--active-hover) }
-.sky-footer { flex-wrap: wrap; gap: 6px }
-@media (min-width: 1021px) {
-  .sky-info { max-height: max(530px, calc(100vh - 290px)); overflow-y: auto; scrollbar-gutter: stable; scrollbar-width: thin }
-  .sky-info > * { flex-shrink: 0 }
-  .sky-info:has(.earth-views) { gap: 8px }
-  .sky-info .phase svg { width: 58px; height: 58px }
-  .sky-body { min-height: max(530px, calc(100vh - 290px)) }
+
+/* Desktop workspace */
+.sky {
+  display: grid; width: calc(100% - 32px); height: calc(100dvh - 61px); margin: 0 auto;
+  padding: 10px 0 12px; gap: 10px; grid-template-rows: 38px minmax(0,1fr) auto;
 }
-@media (max-width: 1020px) {
-  .sky-body .solar-info { display: flex }
-  .sky-heading span { display: none }
-  .sky-heading .system-switch { margin: 0 }
-  .sky-body { grid-template-columns: 1fr }
-  .sky-info { display: grid; grid-template-columns: 1fr 1fr; column-gap: 25px }
-  .earth-views { grid-column: span 2 }
-  .sky-info:has(.earth-views) h2:nth-of-type(2) { grid-area: 2/2 }
-  .sky-info:has(.earth-views) dl { grid-area: 3/2 }
-  .sky-info .earth-light { grid-column: 1; grid-template-columns: 1fr 1fr }
-  .sky-info .orbit-data { grid-column: 2; grid-row: 4 }
-  .sky-info h2:nth-of-type(2) { grid-area: 1/2; border: none; padding: 0 }
-  dl, .sights { grid-area: 2/2/4 }
-  .sky-options { grid-template-columns: repeat(3,1fr); grid-column: span 2 }
-  .timebar { gap: 8px; justify-content: center }
-  .transport { margin: 0 }
+.sky-heading { gap: 6px; font-size: 13px }
+.sky-heading > button, #finder-slot .galaxy-trigger {
+  color: var(--secondary); font-weight: 500; height: 38px; padding: 0 11px;
+  gap: 7px; border-radius: 10px; white-space: nowrap;
+}
+.sky-heading > button:hover, #finder-slot .galaxy-trigger:hover,
+#finder-slot .galaxy-trigger[aria-expanded=true] { background: var(--selected); color: var(--green) }
+.sky-heading > button:last-child, #finder-slot .galaxy-trigger {
+  background: var(--surface); border: 1px solid var(--border);
+}
+.sky-heading > button:last-child { color: var(--green) }
+#finder-slot { margin-right: auto; min-width: 0 }
+#finder-slot .galaxy-control { position: relative; inset: auto; font-size: 13px }
+#finder-slot .galaxy-trigger svg { color: var(--green) }
+#finder-slot .deep-trigger { order: -1; width: clamp(220px, 29vw, 420px); justify-content: flex-start; min-width: 0 }
+#finder-slot .deep-trigger span { overflow: hidden; text-overflow: ellipsis }
+#finder-slot kbd { margin-left: auto; font-size: 11px; color: var(--secondary); font-family: inherit }
+#finder-slot :is(#deep-panel,#galaxy-panel) { top: 44px; max-height: calc(100dvh - 140px); overflow: auto }
+#finder-slot #galaxy-panel { left: auto; right: 0 }
+#deep-panel { grid-template-rows: auto auto; grid-auto-rows: minmax(0,auto) }
+.deep-list { min-height: 0; max-height: min(390px, 100dvh - 330px); overflow: auto; scrollbar-width: thin }
+.deep-list .current { background: #1a364b; box-shadow: inset 3px 0 #8cdcc5 }
+.deep-list small { margin-top: 3px }
+.sky-body { display: grid; min-height: 0; position: relative; grid-template-columns: minmax(0,1fr) clamp(310px,26vw,370px); gap: 12px }
+.side-hidden .sky-body, .focus-only .sky-body { grid-template-columns: minmax(0,1fr) }
+.sky-body .card, .sky > .timebar { border-radius: 15px }
+.sky-body .viewport.expanded, .focus-only .viewport { border-radius: 0 }
+.viewport:not(.expanded) .zoom-level { bottom: 14px }
+.viewport:not(.expanded):has(.lux-key) .zoom-level { bottom: 85px }
+.viewport:not(.expanded) .space-hint:not(:has(.lux-key)) {
+  width: auto; right: 16px; max-width: 55%; text-align: right; bottom: 19px;
+}
+.viewport:not(.expanded) .space-hint span:first-child { font-size: 11px; color: #cad6e6 }
+.sky-info { display: grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr); min-height: 0; gap: 0; font-size: 13px }
+.inspector-tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--line); padding: 0 6px }
+.inspector-tabs button {
+  font-size: 12px; white-space: nowrap; font-weight: 600; height: 48px; color: var(--secondary);
+  border-bottom: 2px solid transparent; gap: 5px;
+}
+.inspector-tabs button:hover, .inspector-tabs [aria-pressed=true] { color: var(--green) }
+.inspector-tabs [aria-pressed=true] { border-bottom-color: var(--green) }
+.inspector, .lunar-content { display: flex; flex-direction: column; gap: 12px }
+.inspector { overflow: auto; scrollbar-width: thin; padding: 16px; min-width: 0 }
+.inspector > * { flex-shrink: 0 }
+.inspector :is(h2,h3) { margin: 0; color: var(--ink); font-weight: 600 }
+.inspector h2 { font-size: 17px }
+.inspector h3 { font-size: 13px; line-height: 1.45 }
+.inspector h3:not(:first-child), .inspector .orbit-data { padding-top: 13px; border-top: 1px solid var(--line) }
+.inspector dl { min-height: 0; font-size: 12px; gap: 10px; color: var(--ink) }
+.inspector .body-physics { margin: 0 }
+.inspector .orbit-data dl, .lunar-content { margin-top: 12px }
+.inspector .lunar-content { color: var(--ink) }
+.inspector .phase svg { width: 52px; height: 52px }
+.body-title { display: flex; align-items: center; gap: 12px; margin-bottom: 3px }
+.body-title h2 { font-size: 21px; letter-spacing: -.5px }
+.body-title i {
+  width: 46px; height: 46px; border-radius: 50%; background-size: cover; background-position: center;
+  box-shadow: inset -10px -5px 12px #050f26b8, inset 2px 1px 3px #ffffff55;
+}
+.panel-action, .galaxy-adjust { color: var(--green); font-size: 12px; font-weight: 600 }
+.panel-action { background: var(--selected); border-radius: 9px; padding: 10px }
+.panel-action:hover { box-shadow: inset 0 0 0 1px var(--green) }
+.galaxy-adjust { justify-self: end; gap: 3px }
+.inspector .sky-options { margin: 0; gap: 12px 6px; padding: 0; border: 0 }
+.inspector .sky-options label { font-size: 12px; min-height: 22px; gap: 6px }
+.inspector .sky-options input { width: 15px; height: 15px }
+.inspector .sky-options label:has(:disabled) { opacity: .55 }
+.sky > .timebar { padding: 9px 14px; gap: 12px; align-items: center; flex-wrap: nowrap }
+.sky > .timebar label { display: flex; align-items: center; gap: 8px; white-space: nowrap }
+.sky > .timebar :is(input,select,button) { height: 34px }
+.sky > .timebar .run { width: 104px }
+.sky-footer { display: grid; gap: 12px; line-height: 1.6 }
+.sky-guide { width: min(475px,90vw) }
+.sky-guide .galaxy-heading button:hover { background: var(--selected) }
+.sky-guide dl { gap: 14px; font-size: 13px }
+.sky-guide p { color: var(--secondary); font-size: 13px; line-height: 1.7; margin-top: 18px }
+.sky-message { position: fixed; bottom: 85px; left: 30px; background: var(--surface); border-radius: 10px; padding: 8px 14px; font-size: 12px; z-index: 4 }
+.sky.focus-only { position: fixed; inset: 0; width: 100%; height: 100%; padding: 0; display: block; z-index: 10 }
+:global(body:has(.focus-only) header) { visibility: hidden }
+.focus-only .sky-body { height: 100% }
+.focus-only > :not(.sky-body), .focus-only .viewport > :not(.space,.leave-focus,.sky-status) { display: none }
+.leave-focus {
+  position: absolute; top: 15px; right: 15px; background: #0a1626d9; color: #d6ebff; border: 1px solid #ffffff2b;
+  font-size: 12px; border-radius: 10px; padding: 9px 12px; z-index: 2;
+}
+@container (max-width: 835px) {
+  .viewport:not(.expanded) .camera { gap: 3px; max-width: calc(100% - 78px); left: calc(50% - 23px) }
+  .viewport:not(.expanded) .camera button { padding-inline: 6px }
+  .viewport:not(.expanded) .camera select { max-width: 115px }
+}
+@media (max-width: 1000px) {
+  .sky { width: calc(100% - 20px) }
+  .sky-body { grid-template-columns: minmax(0,1fr) }
+  .sky-info { position: absolute; inset: 0 0 0 auto; width: 310px; z-index: 2; box-shadow: -8px 0 28px #07132442 }
+  .sky-body:has(.sky-info) .fullscreen { right: 325px }
+  .sky-body:has(.sky-info) .camera { left: 10px; transform: none; max-width: calc(100% - 390px); gap: 2px }
+  .sky-heading > button { padding-inline: 7px; gap: 5px }
+  .sky > .timebar { padding-inline: 8px; gap: 7px }
+  .sky > .timebar label { font-size: 0; gap: 0 }
+  .sky > .timebar :is(input,select,button) { font-size: 12px; padding-inline: 6px }
+  .sky > .timebar .run { width: 88px }
+}
+@media (max-width: 860px) {
+  .view-tabs button { padding-inline: 9px; font-size: 12px }
+  #finder-slot kbd { display: none }
+  .sky > .timebar .today { width: 36px; font-size: 0; gap: 0 }
 }

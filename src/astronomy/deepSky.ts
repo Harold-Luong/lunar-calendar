@@ -111,14 +111,14 @@ export function createDeepSky(vector: ToScene, focus: (code: DeepCode) => void) 
                     }
                 },
                 drawLabels(camera: T.PerspectiveCamera, width: number, height: number,
-                    occupied: Occupied[], top: number, discs: Disc[], stereo: boolean) {
+                    occupied: Occupied[], top: number, discs: Disc[], stereo: boolean, names: boolean) {
                     const focal = focalLength(height, camera.fov, stereo);
                     const inverse = camera.quaternion.clone().invert();
                     for (const { item, mesh, tag } of labels) {
                         const p = item.direction.clone().applyQuaternion(inverse);
                         let visible = false;
                         const point = projectRay(p, width, height, focal, stereo);
-                        if (mesh.visible && point && item.direction.dot(up) >= 0
+                        if (names && mesh.visible && point && item.direction.dot(up) >= 0
                             && item.material.uniforms.gain.value > .025 && !blocker(discs, item.direction)) {
                             const {x,y} = point;
                             const offset = Math.max(17, Math.min(height*.32, point.scale*Math.tan(rad(item.major/2)) + 12));

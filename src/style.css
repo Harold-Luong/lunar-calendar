@@ -126,6 +126,14 @@ header { background: var(--surface); border-bottom: 1px solid var(--line) }
 }
 .icon { width: 38px }
 .sky-toggle { white-space: nowrap; padding-inline: 12px }
+.topbar.sky-header { width: calc(100% - 36px); height: 60px; gap: 10px }
+.sky-header .brand { font-size: 19px; gap: 9px; letter-spacing: -.4px; white-space: nowrap }
+.sky-header .brand img { width: 31px; height: 31px }
+#sky-navigation { margin-right: auto }
+@media (max-width: 900px) {
+  .sky-header .brand { font-size: 0; gap: 0 }
+  .topbar.sky-header { gap: 5px; width: calc(100% - 20px) }
+}
 @media (max-width: 890px) { .topbar:has(.sky-toggle) .search { width: 38px; padding: 0 } .topbar:has(.sky-toggle) .search :is(span, kbd) { display: none } }
 @media (max-width: 520px) { .topbar .sky-toggle { font-size: 0; gap: 0; width: 36px } }
 .icon svg { width: 19px }

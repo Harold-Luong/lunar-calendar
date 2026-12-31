@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { specs } from './systemData'
 import { physicalProperties } from './physicalProperties'
 
-const props = defineProps<{ bodyId: number }>()
+const props = defineProps<{ bodyId: number; part?: "basic" | "more" }>()
 const values = computed(() => {
     const id = props.bodyId
     const p = physicalProperties(id, specs[id].radius)
@@ -22,17 +22,17 @@ const values = computed(() => {
 
 <template>
     <dl class="body-physics" aria-label="Thông số vật lý">
-        <div>
+        <div v-if="part !== 'more'">
             <dt>Khối lượng</dt>
             <dd>{{ values.coefficient }} × 10<sup>{{ values.exponent }}</sup> kg</dd>
         </div>
-        <div><dt>Bán kính trung bình</dt><dd>{{ values.radius }} km</dd></div>
-        <div><dt>Khối lượng riêng</dt><dd>{{ values.density }} kg/m³</dd></div>
-        <div>
+        <div v-if="part !== 'more'"><dt>Bán kính trung bình</dt><dd>{{ values.radius }} km</dd></div>
+        <div v-if="part !== 'basic'"><dt>Khối lượng riêng</dt><dd>{{ values.density }} kg/m³</dd></div>
+        <div v-if="part !== 'basic'">
             <dt>{{ bodyId <= 8 ? 'Gia tốc ở xích đạo' : 'Gia tốc hấp dẫn' }}</dt>
             <dd>{{ values.gravity }} m/s²</dd>
         </div>
-        <div><dt>Vận tốc thoát</dt><dd>{{ values.escape }}</dd></div>
+        <div v-if="part !== 'basic'"><dt>Vận tốc thoát</dt><dd>{{ values.escape }}</dd></div>
     </dl>
 </template>
 

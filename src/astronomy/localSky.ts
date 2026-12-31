@@ -12,7 +12,7 @@ import { createPlanetField, magnitudeLimit, opticalGain, planetIds, planetInfo, 
 type Vec = [number, number, number];
 type Sight = { altitude: number; azimuth: number; angular_radius: number; direction: Vec };
 export type Horizon = { up: Vec; east: Vec; sun: Sight; moon: Sight };
-export type Look = "horizon" | "zenith" | "moon" | "sun" | "galaxy" | PlanetName | DeepCode;
+export type Look = "horizon" | "zenith" | "moon" | "sun" | "galaxy" | PlanetName | DeepCode | `sky:${string}`;
 const directions = ["Bắc", "Đông Bắc", "Đông", "Đông Nam", "Nam", "Tây Nam", "Tây", "Tây Bắc"];
 const { degToRad: rad, smoothstep, clamp, euclideanModulo: wrap } = T.MathUtils;
 
@@ -38,7 +38,7 @@ export function createLocalSky(
     overlay.hidden = true;
     host.append(overlay);
     const deepLayer = deep.layer(scene, overlay);
-    let showDeep = true;
+    let showDeep = true, showDeepNames = true;
     function label(text: string, kind: string) {
         const tag = document.createElement("span");
         tag.textContent = text;
@@ -75,7 +75,8 @@ export function createLocalSky(
     let dark = 0;
     let moonLux = 0;
     function trackedSight() {
-        const fixed = tracking === "galaxy" ? galaxy.centre : deep.find(tracking ?? "")?.direction;
+        const fixed = tracking === "galaxy" ? galaxy.centre : tracking?.startsWith("sky:")
+            ? field.locate(tracking.slice(4))?.direction : deep.find(tracking ?? "")?.direction;
         if (fixed) {
             const direction = fixed;
             return {
@@ -97,6 +98,7 @@ export function createLocalSky(
             const target = trackedSight();
             if (!target || target.altitude < 0) tracking = undefined;
             else if (tracking === "galaxy") camera.fov = 68;
+            else if (tracking.startsWith("sky:")) camera.fov = tracking.startsWith("sky:star:") ? 24 : 65;
             else if (deep.find(tracking)) camera.fov = deep.find(tracking)!.field * 1.4;
             else camera.fov = tracking === "sun" || tracking === "moon" ? 2.5 : 8;
         } else {
@@ -215,6 +217,7 @@ export function createLocalSky(
         planets.update(sightings);
         showPlanets = display.planetNames;
         showDeep = display.deepSky;
+        showDeepNames = display.deepNames;
         if (!showDeep && deep.find(tracking ?? "")) tracking = undefined;
         showNames = display.starNames && dark > .25;
         showRegions = display.constellationNames && dark > .45;
@@ -300,7 +303,7 @@ export function createLocalSky(
         deepLayer.drawLabels(camera, width, height, occupied, top + 10, ["sun", "moon"].map((key, i) => {
             const sight = horizon[key as "sun" | "moon"];
             return { id: i+1, ray: vector(sight.direction), distance: 1, radius: Math.sin(rad(sight.angular_radius)) };
-        }), stereo);
+        }), stereo, showDeepNames);
         for (const { tag, direction, rate, mag } of starNames) {
             const ray = direction.clone().addScaledVector(rate, field.uniforms.years.value);
             if (!showNames || mag >= limit - .2 || ray.dot(up) < .09) tag.hidden = true;
@@ -317,6 +320,7 @@ export function createLocalSky(
         }
     }
     return {
+        get skyKey() { return tracking === "galaxy" ? tracking : tracking?.startsWith("sky:") ? tracking.slice(4) : ""; },
         get active() { return !overlay.hidden; },
         get zoomFactor() { return fieldZoom(78, camera.fov, stereo); },
         get trackedId() {
@@ -326,7 +330,8 @@ export function createLocalSky(
         },
         get deepTarget() { return deep.find(tracking ?? "")?.code; },
         deepAltitude(code: string) {
-            return T.MathUtils.radToDeg(Math.asin(clamp(deep.find(code)!.direction.dot(up), -1, 1)));
+            const ray = deep.find(code)?.direction ?? field.locate(code)?.direction;
+            return ray ? T.MathUtils.radToDeg(Math.asin(clamp(ray.dot(up), -1, 1))) : null;
         },
         render, update, look, move, reset,
         dispose() {

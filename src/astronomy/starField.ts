@@ -24,7 +24,7 @@ export function createStarField(vector: ToScene, up: T.Vector3, pixelRatio: numb
         const [, , , , , , name, code] = fields;
         if (name) {
             const vi = starNamesVi[name];
-            names.push({ name: vi ? name + " (" + vi + ")" : name, direction, rate, mag });
+            names.push({ name: vi ? name + " (" + vi + ")" : name, key: "star:" + name, code, direction, rate, mag });
         }
         // Serpens spans two disjoint regions on either side of Ophiuchus.
         const region = code === "Ser" && ra > 255 ? "SerTail" : code;
@@ -90,6 +90,14 @@ export function createStarField(vector: ToScene, up: T.Vector3, pixelRatio: numb
     });
     const stars = new T.Points(geometry, material);
     stars.frustumCulled = false;
-    return { stars, names, regions, uniforms };
+    const byKey = new Map(names.map(item => [item.key, item]));
+    const byRegion = new Map(regions.map(item => [item.code, item]));
+    function locate(key: string) {
+        const star = byKey.get(key);
+        if (!star) return byRegion.get(key);
+        const direction = star.direction.clone().addScaledVector(star.rate, uniforms.years.value).normalize();
+        return { name: star.name, direction, mag: star.mag };
+    }
+    return { stars, names, regions, uniforms, locate };
 }
 

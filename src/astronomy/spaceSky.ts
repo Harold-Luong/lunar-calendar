@@ -112,7 +112,9 @@ export function skyLabels(overlay: HTMLElement, field: Field) {
                 let visible = false;
                 if (remaining && item.mag < field.uniforms.limit.value) {
                     ray.copy(item.direction);
-                    if ("rate" in item) ray.addScaledVector(item.rate, field.uniforms.years.value).normalize();
+                    if ("rate" in item && item.rate instanceof T.Vector3) {
+                        ray.addScaledVector(item.rate, field.uniforms.years.value).normalize();
+                    }
                     p.copy(ray).applyQuaternion(inverse);
                     const point = projectRay(p,w,h,focal,stereo);
                     if (point && ray.dot(up) >= 0) {
